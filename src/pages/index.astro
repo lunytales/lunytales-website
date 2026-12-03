@@ -40,16 +40,12 @@ const structuredData = createHomeStructuredData({
 <script>
   const hero = document.querySelector<HTMLElement>('[data-hero-motion="pending"]');
   if (hero) {
-    const enhance = () => {
+    const images = hero.querySelectorAll<HTMLImageElement>(".hero-mascota, .hero-logo");
+    const showFinalHero = () => { delete hero.dataset.heroMotion; };
+    Promise.all(Array.from(images, (image) => image.decode())).then(() => {
       if (hero.dataset.heroMotion !== "pending") return;
 
-      import("../scripts/hero-motion").then(({ playHeroIntro }) => playHeroIntro(hero)).catch(() => {
-        delete hero.dataset.heroMotion;
-      });
-    };
-
-    // Let the hero's prioritized images finish before requesting the optional animation.
-    if (document.readyState === "complete") enhance();
-    else window.addEventListener("load", enhance, { once: true });
+      return import("../scripts/hero-motion").then(({ playHeroIntro }) => playHeroIntro(hero));
+    }).catch(showFinalHero);
   }
 </script>

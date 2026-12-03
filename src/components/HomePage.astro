@@ -48,26 +48,29 @@ const mascotImage = isSpanish
 ---
 <header class="hero-luny hero-luny--grad hero-luny--home" data-hero-motion={isSpanish ? "" : undefined}>
   {isSpanish && (
-    <>
-      <script is:inline>
-        (() => {
-          const hero = document.currentScript.closest("[data-hero-motion]");
-          if (!matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+    <script is:inline>
+      (() => {
+        const hero = document.currentScript.closest("[data-hero-motion]");
+        // Reserve time from navigation, including the time already spent waiting for CSS.
+        const timeLeft = 420 - performance.now();
+        if (timeLeft <= 0 || !matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
 
-          hero.dataset.heroMotion = "pending";
-          setTimeout(() => {
-            if (hero.dataset.heroMotion === "pending") delete hero.dataset.heroMotion;
-          }, 500);
-        })();
-      </script>
-      <div class="hero-sparks" aria-hidden="true">
-        {Array.from({ length: 4 }, () => (
-          <svg class="hero-spark" viewBox="0 0 24 24" focusable="false">
-            <path d="M12 0C13.7 8.5 15.5 10.3 24 12C15.5 13.7 13.7 15.5 12 24C10.3 15.5 8.5 13.7 0 12C8.5 10.3 10.3 8.5 12 0Z"/>
-          </svg>
-        ))}
-      </div>
-    </>
+        hero.dataset.heroMotion = "pending";
+        const listeners = new AbortController();
+        const revealActions = (event) => {
+          if (hero.dataset.heroMotion !== "pending") return;
+          const actions = event.target.closest("[data-hero-actions]");
+          if (actions) actions.setAttribute("data-hero-actions-interacted", "");
+        };
+        hero.addEventListener("focusin", revealActions, { signal: listeners.signal });
+        hero.addEventListener("pointerdown", revealActions, { signal: listeners.signal });
+        setTimeout(() => {
+          listeners.abort();
+          if (hero.dataset.heroMotion === "pending") delete hero.dataset.heroMotion;
+          hero.querySelector("[data-hero-actions-interacted]")?.removeAttribute("data-hero-actions-interacted");
+        }, timeLeft);
+      })();
+    </script>
   )}
   <div class="container">
     <div class="row align-items-center g-4">
@@ -87,7 +90,7 @@ const mascotImage = isSpanish
 
         <p class="hero-subtitle mb-4">{strings.hero.subtitle}</p>
 
-        <div class="d-flex flex-wrap gap-3" id={isSpanish ? undefined : "comprar"}>
+        <div class="d-flex flex-wrap gap-3" id={isSpanish ? undefined : "comprar"} data-hero-actions={isSpanish ? "" : undefined}>
           <a
             class="btn btn-primary btn-pill btn-luny px-4"
             href={heroPrimaryHref}
