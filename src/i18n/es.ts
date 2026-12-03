@@ -38,9 +38,9 @@ export const es = {
     languageEn: "English",
   },
   hero: {
-    titleImageSrc: "assets/img/logo2.svg",
+    titleImageSrc: "assets/img/cuentos-luna-hero-560.webp",
     mascotImageSrc: "assets/img/mascota.webp",
-    logoAlt: "A dormir en 3 cuentos",
+    logoAlt: "Cuentos Luna",
     title: "Cuentos y música para acompañar sus noches",
     subtitle: "Historias originales y melodías relajantes para hacer de la hora de dormir un momento mágico. Disfruta de Cuentos Luna completamente gratis en Amazon Alexa.",
     buyNow: "Abrir gratis en Alexa",

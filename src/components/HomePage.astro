@@ -29,6 +29,20 @@ const demoPdfPath = lang === "en" ? SITE_CONFIG.paths.demoPdfEn : SITE_CONFIG.pa
 const currentLangHomePath = lang === "en" ? SITE_CONFIG.paths.homeEn : SITE_CONFIG.paths.home;
 const heroPrimaryHref = isSpanish ? SITE_CONFIG.alexaActivationUrlEs : hotmartUrl;
 const heroSecondaryHref = `${toHref(currentLangHomePath)}#${isSpanish ? "como" : "incluye"}`;
+const spanishLogoSrcset = [320, 560, 768, 1120, 1600]
+  .map((width) => `assets/img/cuentos-luna-hero-${width}.webp ${width}w`)
+  .join(", ");
+// Account for the container gutters and the hero's height-based logo sizing.
+const spanishLogoSizes = [
+  "(max-width: 575.98px) min(500px, calc(100vw - 24px))",
+  "(max-width: 767.98px) 500px",
+  "(max-width: 991.98px) and (max-height: 479.98px) 500px",
+  "(max-width: 991.98px) clamp(192px, 66svh, 500px)",
+  "(max-width: 1199.98px) clamp(192px, 66svh, 456px)",
+  "(max-height: 672px) clamp(192px, 66svh, 500px)",
+  "clamp(192px, 72svh, 550px)",
+  "550px",
+].join(", ");
 const mascotImage = isSpanish
   ? {
       src: "assets/img/mascota-hero-es-512.webp",
@@ -79,13 +93,15 @@ const mascotImage = isSpanish
       <div class:list={["col-lg-6", isSpanish && "hero-copy"]}>
         <img
           src={strings.hero.titleImageSrc}
+          srcset={isSpanish ? spanishLogoSrcset : undefined}
+          sizes={isSpanish ? spanishLogoSizes : undefined}
           alt={strings.hero.logoAlt}
-          width="402"
-          height="202"
+          width={isSpanish ? 560 : 402}
+          height={isSpanish ? 280 : 202}
           class="hero-logo mb-4"
           loading="eager"
           decoding="async"
-          fetchpriority="low"
+          fetchpriority={isSpanish ? "high" : "low"}
         >
 
         <h1 class="hero-title mb-3">{strings.hero.title}</h1>
