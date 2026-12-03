@@ -1,6 +1,10 @@
-const alexaInvocation = "«Alexa, abre cuentos luna»";
+const alexaCommand = "Alexa, abre cuentos luna";
+const alexaInvocation = `«${alexaCommand}»`;
 
-export const alexaHeroVoiceCommandEs = `Solo di: ${alexaInvocation}.`;
+export const alexaHeroPromptEs = {
+  lead: "Solo di...",
+  command: alexaCommand,
+};
 
 export const es = {
   meta: {

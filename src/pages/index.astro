@@ -4,6 +4,7 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import { createSeo } from "../lib/seo";
 import { createHomeStructuredData } from "../lib/structured-data";
 import { getStrings } from "../i18n";
+import "../styles/hero-motion.css";
 
 const lang = "es" as const;
 const strings = getStrings(lang);
@@ -35,3 +36,20 @@ const structuredData = createHomeStructuredData({
 >
   <HomePage lang={lang} />
 </SiteLayout>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-hero-motion="pending"]');
+  if (hero) {
+    const enhance = () => {
+      if (hero.dataset.heroMotion !== "pending") return;
+
+      import("../scripts/hero-motion").then(({ playHeroIntro }) => playHeroIntro(hero)).catch(() => {
+        delete hero.dataset.heroMotion;
+      });
+    };
+
+    // Let the hero's prioritized images finish before requesting the optional animation.
+    if (document.readyState === "complete") enhance();
+    else window.addEventListener("load", enhance, { once: true });
+  }
+</script>

@@ -1,0 +1,98 @@
+.hero-dialogue-scene{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-dialogue{
+  --dialogue-paper: #fcf6eb;
+  position: relative;
+  z-index: 1;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 0 1.15rem;
+  padding: clamp(.7rem, 1.4vw, 1.1rem) clamp(1rem, 2.4vw, 2rem);
+  background: var(--dialogue-paper);
+  border-radius: 14% 14% 13% 13% / 45% 44% 41% 42%;
+  box-shadow: 0 6px 18px rgba(24, 17, 81, .09);
+  color: var(--indigo);
+  text-align: left;
+  line-height: 1.16;
+  transform-origin: 77% calc(100% + .75rem);
+}
+
+.hero-dialogue__lead,
+.hero-dialogue__command{
+  display: block;
+}
+
+.hero-dialogue__lead{
+  font-size: clamp(1rem, calc(.9rem + .6vw), 1.45rem);
+  font-weight: 500;
+  margin-bottom: .18em;
+}
+
+.hero-dialogue__command{
+  font-size: clamp(1.125rem, calc(1rem + .8vw), 1.7rem);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.hero-dialogue__tail{
+  position: absolute;
+  inset-block-start: calc(100% - 1px);
+  inset-inline-start: 67%;
+  width: clamp(1.7rem, 3.1vw, 2.7rem);
+  height: auto;
+  fill: var(--dialogue-paper);
+  pointer-events: none;
+}
+
+.hero-sparks{
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-spark{
+  position: absolute;
+  width: clamp(.55rem, 1.25vw, 1.15rem);
+  height: auto;
+  fill: #faf2ff;
+  opacity: .26;
+}
+
+.hero-spark:nth-child(1){ inset: 22% auto auto 43%; }
+.hero-spark:nth-child(2){ inset: 24% 9% auto auto; }
+.hero-spark:nth-child(3){ inset: auto auto 26% 52%; }
+.hero-spark:nth-child(4){ inset: auto 6% 16% auto; }
+
+@media (min-width: 62rem){
+  .hero-dialogue{
+    align-self: flex-start;
+    margin-inline-start: clamp(.4rem, 1.1vw, 1.15rem);
+    max-width: calc(100% - 1.15rem);
+  }
+
+  .hero-luny--home .hero-dialogue-scene .hero-mascota{
+    /* Reserve space above Luny while letting the scene grow for wrapped or enlarged text. */
+    width: min(100%, calc(max(12rem, var(--hero-art-height) - 7rem) * var(--hero-mascot-ratio)));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference){
+  [data-hero-motion="pending"] .hero-dialogue{ opacity: 0; }
+  [data-hero-motion="pending"] .hero-mascota{ opacity: .88; transform: translateY(14px); }
+  [data-hero-motion="pending"] .hero-logo{ opacity: .92; transform: translateY(5px); }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .hero-luny--home .hero-logo,
+  .hero-dialogue-scene .hero-mascota,
+  .hero-dialogue,
+  .hero-dialogue > *,
+  .hero-spark{
+    transition-property: none;
+  }
+}

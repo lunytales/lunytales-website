@@ -159,7 +159,11 @@ test("Spanish hero offers Alexa while the book keeps its checkout and demo", asy
   assert.equal(await activation.getAttribute("target"), "_blank");
   assert.equal(await activation.getAttribute("rel"), "noopener noreferrer");
   assert.equal(await activation.getAttribute("data-meta-event"), null);
-  assert.equal(await hero.getByText("Solo di: «Alexa, abre cuentos luna».", { exact: true }).count(), 1);
+  const dialogue = hero.locator(".hero-dialogue");
+  assert.equal(await dialogue.getByText("Solo di...", { exact: true }).count(), 1);
+  assert.equal(await dialogue.getByText("Alexa, abre cuentos luna", { exact: true }).count(), 1);
+  assert.equal(await hero.getByText(/Solo di:/).count(), 0);
+  assert.equal(await hero.locator('.hero-sparks[aria-hidden="true"] .hero-spark').count(), 4);
   const mascot = hero.locator(".hero-mascota");
   assert.match(await mascot.getAttribute("src"), /mascota-hero-es-\d+\.webp$/);
   assert.equal(await mascot.getAttribute("loading"), "eager");
@@ -175,6 +179,10 @@ test("Spanish hero offers Alexa while the book keeps its checkout and demo", asy
   await page.locator("#cookieReject").click();
   await hero.getByRole("link", { name: "Cómo funciona", exact: true }).click();
   await page.waitForURL("**/#como");
+
+  await page.goto("/en/");
+  assert.equal(await hero.locator(".hero-dialogue").count(), 0);
+  assert.equal(await hero.locator(".hero-sparks").count(), 0);
 });
 
 test("homepage hero fills the viewport below the navigation in both languages", async (t) => {
