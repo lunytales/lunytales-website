@@ -147,14 +147,17 @@ test("Spanish hero offers Alexa while the book keeps its checkout and demo", asy
   const { page } = await openPage(t);
   await page.goto("/");
   const hero = page.locator("header.hero-luny");
-  const activation = hero.getByRole("link", { name: /^Activar gratis en Alexa/ });
-  const destination = new URL(await activation.getAttribute("href"));
-  assert.equal(destination.protocol, "https:");
-  assert.match(destination.hostname, /^www\.amazon\.(?:com(?:\.mx)?|es)$/);
-  assert.match(destination.pathname, /\/dp\/[A-Z0-9]{10}$/);
+  const activation = hero.getByRole("link", {
+    name: "Abrir gratis en Alexa la skill Cuentos Luna (se abre en una nueva pestaña)",
+    exact: true,
+  });
+  assert.equal((await activation.textContent()).trim(), "Abrir gratis en Alexa");
+  assert.equal(
+    await activation.getAttribute("href"),
+    "https://alexa-skills.amazon.com/apis/custom/skills/amzn1.ask.skill.bb928d37-e806-4c26-be97-c247491e9a26/launch",
+  );
   assert.equal(await activation.getAttribute("target"), "_blank");
   assert.equal(await activation.getAttribute("rel"), "noopener noreferrer");
-  assert.match(await activation.getAttribute("aria-label"), /se abre en una nueva pestaña/);
   assert.equal(await activation.getAttribute("data-meta-event"), null);
   assert.equal(await hero.getByText("Solo di: «Alexa, abre cuentos luna».", { exact: true }).count(), 1);
   const mascot = hero.locator(".hero-mascota");
