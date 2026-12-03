@@ -1,0 +1,78 @@
+---
+interface Props {
+  pause: string;
+  resume: string;
+}
+
+const { pause, resume } = Astro.props;
+
+type Tier = "base" | "tablet" | "desktop";
+type Position = readonly [x: number, y: number, stackedX: number, stackedY: number, size: number, tier: Tier];
+
+const stars: readonly (readonly [...Position, "classic" | "point"])[] = [
+  [15, 91, 13, 69, 13, "base", "classic"],
+  [93, 23, 90, 65, 11, "base", "point"],
+  [95, 65, 94, 83, 12, "base", "classic"],
+  [37, 87, 15, 91, 11, "base", "point"],
+  [69, 12, 21, 62, 10, "tablet", "point"],
+  [82, 13, 87, 72, 12, "desktop", "classic"],
+  [1.4, 19, 83, 92, 10, "desktop", "point"],
+];
+
+const dust: readonly Position[] = [
+  [51, 77, 10, 78, 6, "base"],
+  [55, 72, 15, 89, 5, "base"],
+  [58, 79, 84, 79, 5, "base"],
+  [90, 62, 90, 74, 6, "base"],
+  [91, 51, 92, 88, 5, "base"],
+  [52, 68, 10, 83, 5, "tablet"],
+  [56, 85, 19, 73, 5, "tablet"],
+  [89, 46, 88, 72, 5, "tablet"],
+  [61, 79, 17, 81, 5, "desktop"],
+  [86, 61, 80, 85, 5, "desktop"],
+  [92, 53, 86, 85, 6, "desktop"],
+  [91, 41, 92, 85, 5, "desktop"],
+];
+
+const haze: readonly Position[] = [
+  [24, 89, 7, 85, 88, "base"],
+  [92, 69, 87, 88, 110, "base"],
+  [93, 34, 87, 69, 63, "tablet"],
+  [55, 86, 85, 94, 82, "desktop"],
+];
+
+function placement([x, y, stackedX, stackedY, size]: Position) {
+  return `--sky-x:${x}%;--sky-y:${y}%;--sky-stacked-x:${stackedX}%;--sky-stacked-y:${stackedY}%;--sky-size:${size / 16}rem`;
+}
+---
+<div class="hero-sky" data-hero-ambient aria-hidden="true">
+  {stars.map(([x, y, stackedX, stackedY, size, tier, shape]) => (
+    <span
+      class:list={["hero-sky__object", `hero-sky__star--${shape}`]}
+      data-ambient-kind="star"
+      data-ambient-tier={tier}
+      style={placement([x, y, stackedX, stackedY, size, tier])}
+    >
+      {shape === "classic" && (
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="m12 1.5 3.1 6.8 7.4.9-5.5 5 1.5 7.3-6.5-3.7-6.5 3.7L7 14.2l-5.5-5 7.4-.9z"/>
+        </svg>
+      )}
+    </span>
+  ))}
+  {dust.map((point) => (
+    <span class="hero-sky__object" data-ambient-kind="dust" data-ambient-tier={point[5]} style={placement(point)}></span>
+  ))}
+  {haze.map((point) => (
+    <span class="hero-sky__object" data-ambient-kind="haze" data-ambient-tier={point[5]} style={placement(point)}></span>
+  ))}
+  <span class="hero-sky__shooting" data-ambient-kind="shooting" data-ambient-tier="desktop"></span>
+</div>
+
+<button class="hero-sky-toggle" type="button" data-hero-ambient-toggle data-resume={resume} hidden>
+  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+    <path class="hero-sky-toggle__pause" d="M5 3v10m6-10v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <path class="hero-sky-toggle__play" d="m5 3 8 5-8 5z" fill="currentColor"/>
+  </svg>
+  <span data-hero-ambient-label>{pause}</span>
+</button>

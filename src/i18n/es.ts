@@ -6,6 +6,11 @@ export const alexaHeroPromptEs = {
   command: alexaCommand,
 };
 
+export const heroAtmosphereEs = {
+  pause: "Pausar el cielo",
+  resume: "Reanudar el cielo",
+};
+
 export const es = {
   meta: {
     title: "Cuentos para dormir para niños | Luny Tales",

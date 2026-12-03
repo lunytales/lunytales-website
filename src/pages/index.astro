@@ -5,6 +5,7 @@ import { createSeo } from "../lib/seo";
 import { createHomeStructuredData } from "../lib/structured-data";
 import { getStrings } from "../i18n";
 import "../styles/hero-motion.css";
+import "../styles/hero-ambient.css";
 
 const lang = "es" as const;
 const strings = getStrings(lang);
@@ -38,6 +39,8 @@ const structuredData = createHomeStructuredData({
 </SiteLayout>
 
 <script>
+  import { prepareHeroAtmosphere } from "../scripts/hero-ambient-loader";
+
   const hero = document.querySelector<HTMLElement>('[data-hero-motion="pending"]');
   if (hero) {
     const images = hero.querySelectorAll<HTMLImageElement>(".hero-mascota, .hero-logo");
@@ -48,4 +51,7 @@ const structuredData = createHomeStructuredData({
       return import("../scripts/hero-motion").then(({ playHeroIntro }) => playHeroIntro(hero));
     }).catch(showFinalHero);
   }
+
+  const atmosphere = document.querySelector<HTMLElement>(".hero-luny--home");
+  if (atmosphere) prepareHeroAtmosphere(atmosphere);
 </script>

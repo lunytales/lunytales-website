@@ -185,6 +185,29 @@ test("Spanish hero offers Alexa while the book keeps its checkout and demo", asy
   assert.equal(await hero.locator("[data-hero-actions]").count(), 0);
 });
 
+test("Spanish hero offers an independent pause control for ambient motion", async (t) => {
+  const { page } = await openPage(t);
+  await page.goto("/");
+
+  const sky = page.locator('[data-hero-ambient][aria-hidden="true"]');
+  const toggle = page.locator("[data-hero-ambient-toggle]");
+  assert.equal(await sky.count(), 1);
+  await toggle.waitFor({ state: "visible" });
+  assert.equal(await toggle.innerText(), "Pausar el cielo");
+
+  await toggle.press("Enter");
+  assert.equal(await toggle.innerText(), "Reanudar el cielo");
+  await toggle.press("Enter");
+  assert.equal(await toggle.innerText(), "Pausar el cielo");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await toggle.waitFor({ state: "hidden" });
+  assert.equal(await sky.count(), 1);
+
+  await page.goto("/en/");
+  assert.equal(await page.locator("[data-hero-ambient]").count(), 0);
+});
+
 test("homepage hero fills the viewport below the navigation in both languages", async (t) => {
   const { page } = await openPage(t);
   const hero = page.locator("header.hero-luny--home");

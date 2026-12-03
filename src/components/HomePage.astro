@@ -1,7 +1,8 @@
 ---
 import { SITE_CONFIG, toHref } from "../config/site";
 import { getStrings, type Language } from "../i18n";
-import { alexaHeroPromptEs } from "../i18n/es";
+import { alexaHeroPromptEs, heroAtmosphereEs } from "../i18n/es";
+import HeroAtmosphere from "./HeroAtmosphere.astro";
 import HeroDialogue from "./HeroDialogue.astro";
 import StoriesCards from "./StoriesCards.astro";
 
@@ -72,6 +73,7 @@ const mascotImage = isSpanish
       })();
     </script>
   )}
+  {isSpanish && <HeroAtmosphere {...heroAtmosphereEs} />}
   <div class="container">
     <div class="row align-items-center g-4">
       <div class:list={["col-lg-6", isSpanish && "hero-copy"]}>
