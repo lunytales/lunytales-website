@@ -27,10 +27,23 @@ const demoPdfPath = lang === "en" ? SITE_CONFIG.paths.demoPdfEn : SITE_CONFIG.pa
 const currentLangHomePath = lang === "en" ? SITE_CONFIG.paths.homeEn : SITE_CONFIG.paths.home;
 const heroPrimaryHref = isSpanish ? SITE_CONFIG.alexaActivationUrlEs : hotmartUrl;
 const heroSecondaryHref = `${toHref(currentLangHomePath)}#${isSpanish ? "como" : "incluye"}`;
-const mascotImageSrc = "assets/img/mascota-luny-640.webp";
-const mascotImageSrcSet =
-  "assets/img/mascota-luny-512.webp 512w, assets/img/mascota-luny-640.webp 640w, assets/img/mascota-luny-768.webp 768w, assets/img/mascota-luny-1024.webp 1024w";
-const mascotImageSizes = "(max-width: 575.98px) 78vw, (max-width: 991.98px) 84vw, 560px";
+const mascotImage = isSpanish
+  ? {
+      src: "assets/img/mascota-hero-es-512.webp",
+      srcset: [352, 512, 768, 1022]
+        .map((width) => `assets/img/mascota-hero-es-${width}.webp ${width}w`)
+        .join(", "),
+      sizes: "(max-width: 575.98px) calc(92vw - 22px), (max-width: 991.98px) 420px, (max-width: 1199.98px) 456px, 500px",
+      width: 1022,
+      height: 1168,
+    }
+  : {
+      src: "assets/img/mascota-luny-640.webp",
+      srcset: "assets/img/mascota-luny-512.webp 512w, assets/img/mascota-luny-640.webp 640w, assets/img/mascota-luny-768.webp 768w, assets/img/mascota-luny-1024.webp 1024w",
+      sizes: "(max-width: 575.98px) 78vw, (max-width: 991.98px) 84vw, 560px",
+      width: 1024,
+      height: 1024,
+    };
 ---
 <header class="hero-luny hero-luny--grad">
   <div class="container">
@@ -55,8 +68,8 @@ const mascotImageSizes = "(max-width: 575.98px) 78vw, (max-width: 991.98px) 84vw
           <a
             class="btn btn-primary btn-pill btn-luny px-4"
             href={heroPrimaryHref}
-            target={isSpanish ? undefined : "_blank"}
-            rel={isSpanish ? undefined : "noopener noreferrer"}
+            target="_blank"
+            rel="noopener noreferrer"
             aria-label={strings.hero.buyAria}
             data-meta-event={isSpanish ? undefined : "InitiateCheckout"}
           >
@@ -69,15 +82,15 @@ const mascotImageSizes = "(max-width: 575.98px) 78vw, (max-width: 991.98px) 84vw
         {isSpanish && <p class="hero-subtitle mt-3 mb-0">{alexaHeroVoiceCommandEs}</p>}
       </div>
 
-      <div class="col-lg-6 text-center text-lg-end">
+      <div class:list={["col-lg-6 text-center", !isSpanish && "text-lg-end"]}>
         <img
-          src={mascotImageSrc}
-          srcset={mascotImageSrcSet}
-          sizes={mascotImageSizes}
+          src={mascotImage.src}
+          srcset={mascotImage.srcset}
+          sizes={mascotImage.sizes}
           alt={strings.hero.mascotAlt}
-          width="1024"
-          height="1024"
-          class="hero-mascota"
+          width={mascotImage.width}
+          height={mascotImage.height}
+          class:list={["hero-mascota", isSpanish && "hero-mascota--es"]}
           loading="eager"
           decoding="sync"
           fetchpriority="high"

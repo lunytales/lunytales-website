@@ -35,7 +35,7 @@ export const es = {
     title: "Cuentos y música para acompañar sus noches",
     subtitle: "Historias originales y melodías relajantes para hacer de la hora de dormir un momento mágico. Disfruta de Cuentos Luna completamente gratis en Amazon Alexa.",
     buyNow: "Activar gratis en Alexa",
-    buyAria: "Activar gratis en Alexa la skill Cuentos Luna",
+    buyAria: "Activar gratis en Alexa la skill Cuentos Luna (se abre en una nueva pestaña)",
     includeCta: "Cómo funciona",
     mascotAlt: "Luny, el búho mascota de Luny Tales",
   },
@@ -90,7 +90,7 @@ export const es = {
     items: [
       {
         title: "Llama a Luny",
-        description: `Solo di ${alexaInvocation}.`,
+        description: `Solo di ${alexaInvocation} en tu dispositivo y Luny te dará la bienvenida.`,
       },
       {
         title: "Elige cuento o música",

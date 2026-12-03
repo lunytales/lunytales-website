@@ -150,9 +150,19 @@ test("Spanish hero offers Alexa while the book keeps its checkout and demo", asy
   const activation = hero.getByRole("link", { name: /^Activar gratis en Alexa/ });
   const destination = new URL(await activation.getAttribute("href"));
   assert.equal(destination.protocol, "https:");
-  assert.match(destination.hostname, /^alexa(?:-skills)?\.amazon\./);
+  assert.match(destination.hostname, /^www\.amazon\.(?:com(?:\.mx)?|es)$/);
+  assert.match(destination.pathname, /\/dp\/[A-Z0-9]{10}$/);
+  assert.equal(await activation.getAttribute("target"), "_blank");
+  assert.equal(await activation.getAttribute("rel"), "noopener noreferrer");
+  assert.match(await activation.getAttribute("aria-label"), /se abre en una nueva pestaña/);
   assert.equal(await activation.getAttribute("data-meta-event"), null);
   assert.equal(await hero.getByText("Solo di: «Alexa, abre cuentos luna».", { exact: true }).count(), 1);
+  const mascot = hero.locator(".hero-mascota");
+  assert.match(await mascot.getAttribute("src"), /mascota-hero-es-\d+\.webp$/);
+  assert.equal(await mascot.getAttribute("loading"), "eager");
+  assert.equal(await mascot.getAttribute("fetchpriority"), "high");
+  assert.equal(await page.locator("#como .how-pill__desc").first().textContent(),
+    "Solo di «Alexa, abre cuentos luna» en tu dispositivo y Luny te dará la bienvenida.");
 
   const checkout = page.locator('#a-dormir-3-cuentos #comprar a[data-meta-event="InitiateCheckout"]');
   assert.equal(new URL(await checkout.getAttribute("href")).hostname, "pay.hotmart.com");
