@@ -1,389 +1,115 @@
-# Luny Tales Website — Manual del Proyecto
+# Luny Tales · Manual técnico
 
-Este documento es la fuente técnica de verdad del repositorio `lunytales-website`.
-Está pensado para cualquier persona que necesite mantener, extender o migrar el sitio.
+[English](PROJECT_HANDBOOK.md) · [Inicio y puesta en marcha](../README.md) · [Flujo de integración](../CONTRIBUTING.md)
 
-## 1) Alcance del proyecto
+La rama `main` de [lunytales/lunytales-website](https://github.com/lunytales/lunytales-website) contiene el código y la documentación vigentes. [lunytales.com](https://lunytales.com/) es el dominio público. El cierre de LUNY-008 deja el sitio en mantenimiento y conserva la experiencia aprobada.
 
-- Producto: sitio web de Luny Tales (español + inglés) construido con Astro.
-- Dominio de producción: `https://lunytales.com` (dominio raíz).
-- Modo de salida: generación estática (`output: "static"`).
-- Regla: nunca editar `dist/` manualmente.
+## Producto e idiomas
 
-## 2) Stack tecnológico
+- **Luny Tales** es la marca del sitio. Las portadas `/` y `/en/` comparten el mismo layout, componentes, arte de Luny y sistema de movimiento.
+- **Cuentos Luna** es la skill gratuita disponible en español. Su CTA abre en otra pestaña el Quick Link de `SITE_CONFIG.alexaActivationUrlEs`. La invocación original está en `SITE_CONFIG.alexaVoiceCommandEs`. El texto accesible del CTA avisa de la nueva pestaña.
+- **Luna Stories** es la futura skill en inglés. La burbuja dice «Coming to Alexa...» y el CTA visual «Coming soon in English» comunica disponibilidad futura como texto, sin enlace ni comando en inglés. «How it works» lleva a `/en/#como`, con instrucciones para Cuentos Luna en español. El estado futuro también se refleja en la FAQ y los metadatos ingleses.
+- El libro digital sigue siendo un producto comercial. El checkout de Hotmart y la demo PDF se seleccionan por idioma en `src/config/site.ts`. La sección enlazable de compra es `#comprar`.
 
-- Runtime: Node.js (CI usa Node 20).
-- Framework: Astro `^5.18.1`.
-- Estilos:
-  - Bootstrap `^5.3.8` (instalado por npm, servido localmente desde assets del build).
-  - CSS global personalizado en `public/styles.css`.
-- Scripts de cliente: JavaScript vanilla en `public/assets/js/`.
-- Integración de sitemap SEO: `@astrojs/sitemap`.
-- CI/CD: GitHub Actions (checks de CI) + despliegues en Cloudflare Pages.
-- Hosting: Cloudflare Pages (producción desde `main`, previews desde ramas no-main).
+Los diccionarios `src/i18n/es.ts` y `src/i18n/en.ts` son pares. `src/i18n/index.ts` comprueba tipos, claves y forma de los arrays, incluidos los objetos anidados. Al cambiar una clave compartida, modificar ambos diccionarios y ejecutar el tipado y el build. Las páginas legales y las landings tienen contenido propio en sus archivos Astro. El layout selecciona el idioma del documento y enlaza cada ruta con su equivalente.
 
-## 2.1) Infraestructura Edge (Cloudflare)
+## Arquitectura y rutas
 
-Esta configuración es operativa (fuera del repositorio) y debe mantenerse:
+Astro 5.18.1 genera HTML estático en `dist/` mediante `astro.config.mjs`. El lockfile fija las resoluciones, incluidas Bootstrap 5.3.8, GSAP 3.15.1 y `@astrojs/sitemap`. JavaScript de cliente vive en `src/scripts/` y `public/assets/js/`. Los paquetes compilados se sirven desde `/_astro/`.
 
-- Tráfico del dominio proxyado por Cloudflare (proxy naranja activado).
-- HTTPS forzado en el edge para todas las solicitudes.
-- TLS y caché edge gestionados por Cloudflare delante del origen de Cloudflare Pages.
-
-Nota de mapeo de dominio:
-
-- `lunytales.com` está conectado como dominio personalizado en Cloudflare Pages.
-- El DNS autoritativo se gestiona en Cloudflare.
-- Todo el tráfico público debe pasar por el proxy de Cloudflare (nube naranja).
-
-Comandos de verificación:
-
-```bash
-curl -I https://lunytales.com/
-curl -I https://www.lunytales.com/
-curl -I https://lunytales.com/styles.css
-curl -I https://lunytales.com/assets/img/mascota.webp
-```
-
-Resultados esperados:
-
-- `https://lunytales.com/` responde `200`.
-- El contrato previsto para `www` es redirigir al dominio principal y conservar ruta y consulta. El estado público y la configuración pendiente se registran en [LUNY-001A](LUNY-001A.md).
-- Los assets estáticos responden `200`.
-- Los headers reflejan Cloudflare (`server: cloudflare`, `cf-ray`).
-
-Nota: estas configuraciones no se controlan desde Astro. Si el comportamiento cambia, revisar primero Cloudflare y DNS.
-
-## 3) Estructura del repositorio
-
-```text
-.
-├── .github/workflows/deploy.yml
-├── astro.config.mjs
-├── docs/
-│   ├── PROJECT_HANDBOOK.md
-│   └── PROJECT_HANDBOOK.es.md
-├── public/
-│   ├── styles.css
-│   ├── favicon.ico
-│   └── assets/
-│       ├── demo/
-│       ├── favicon/
-│       ├── icons/
-│       ├── img/
-│       └── js/
-├── src/
-│   ├── components/
-│   │   ├── HomePage.astro
-│   │   └── StoriesCards.astro
-│   ├── config/site.ts
-│   ├── i18n/
-│   ├── layouts/SiteLayout.astro
-│   ├── lib/
-│   └── pages/
-└── README.md
-```
-
-## 4) Mapa de rutas
-
-Rutas principales:
-
-- `/` (home en español)
-- `/en/` (home en inglés)
-- `/privacy/`
-- `/terms/`
-- `/en/privacy/`
-- `/en/terms/`
-- `/faq/`
-- `/en/faq/`
-- `/3-cuentos-para-dormir/` (landing SEO ES)
-- `/en/3-minute-bedtime-stories/` (landing SEO EN)
-
-Rutas de infraestructura:
-
-- `/robots.txt` desde `src/pages/robots.txt.ts`
-- `/sitemap.xml` es una copia de `sitemap-index.xml` generada durante el build.
-- `404.html` es la página de error bilingüe de respaldo en Cloudflare Pages.
-- `/lunytales-v2/` redirección legacy hacia `/` gestionada desde `public/_redirects`
-
-Descubrimiento por robots:
-
-- En producción, `/robots.txt` permite rastreo completo (`Allow: /`).
-- También expone el sitemap con `Sitemap: https://lunytales.com/sitemap.xml`.
-
-## 5) Modelo de configuración
-
-Archivo fuente único para configuración global:
-
-- `src/config/site.ts`
-
-Claves importantes:
-
-- `IS_STAGING` derivado de señales de entorno de staging/preview (`PUBLIC_IS_STAGING`, contexto preview).
-- `SITE_CONFIG.origin` (`https://lunytales.com`).
-- `SITE_CONFIG.hotmartUrlEs` (checkout en español).
-- `SITE_CONFIG.hotmartUrlEn` (checkout en inglés).
-- `SITE_CONFIG.paths.*` (rutas canónicas y assets clave).
-- `SITE_CONFIG.trackingGate`.
-
-Utilidad:
-
-- `toHref(path)` normaliza enlaces internos (`""` -> `"./"`).
-
-## 6) Arquitectura i18n
-
-Archivos:
-
-- `src/i18n/es.ts`
-- `src/i18n/en.ts`
-- `src/i18n/index.ts`
-
-Guardrails:
-
-- El build falla si se rompe la paridad de diccionarios ES/EN.
-- La validación exige:
-  - keys faltantes o extra,
-  - tipos inconsistentes,
-  - longitudes distintas en arrays,
-  - keys distintas en objetos dentro de arrays.
-
-## 7) SEO y datos estructurados
-
-Generador SEO:
-
-- `src/lib/seo.ts`
-
-Define:
-
-- canonical,
-- hreflang alternates (`es`, `en`, `x-default`),
-- metas OG/Twitter,
-- meta robots según flag de staging.
-
-Datos estructurados:
-
-- Se generan en `src/lib/structured-data.ts`.
-- Se inyectan en `src/layouts/SiteLayout.astro` como JSON-LD.
-- Grafo actual: `Organization`, `WebSite`, `CreativeWorkSeries`.
-
-Sitemaps:
-
-- `@astrojs/sitemap` genera `sitemap-index.xml` + `sitemap-0.xml`.
-- `astro.config.mjs` excluye la ruta legacy `/lunytales-v2/` del sitemap generado.
-- El build publica el mismo índice en `/sitemap.xml` como punto de entrada estable.
-
-Punto de entrada público del sitemap:
-
-- `https://lunytales.com/sitemap.xml` es el punto de entrada público que consumen los rastreadores.
-- El índice referencia directamente los archivos de URLs generados por `@astrojs/sitemap`.
-- El sitemap incluye las URL canónicas finales del dominio de producción.
-- Las rutas legacy con redirección (por ejemplo `/lunytales-v2/`) se excluyen de forma intencional.
-
-## 8) Estilos y orden de carga de Bootstrap
-
-Archivo fuente para shell y orden de CSS:
-
-- `src/layouts/SiteLayout.astro`
-
-Orden actual en HTML generado:
-
-1. Bootstrap local (`/_astro/bootstrap.min.*.css`)
-2. Hoja personalizada (`/styles.css?...`)
-
-Este orden es intencional para que `public/styles.css` sobrescriba estilos base de Bootstrap (por ejemplo, botones).
-
-Bootstrap JS:
-
-- Se carga localmente desde asset generado (`/_astro/bootstrap.bundle.min.*.js`).
-- No quedan referencias a CDN de Bootstrap en source ni en build.
-
-## 9) Tracking y consentimiento
-
-Archivos:
-
-- `public/assets/js/consent.js`
-- `public/assets/js/tracking.js`
-
-Comportamiento:
-
-- GA4 y Meta requieren consentimiento antes de cargar sus etiquetas y registrar una vista de página.
-- Si `SITE_CONFIG.trackingGate` está activo, los eventos de checkout y demo requieren también `?track=1`. Ambas demos comparten el evento `ViewDemo`.
-- Al retirar el consentimiento se descartan los eventos de Meta pendientes, se revoca el permiso del píxel y se desactiva GA4. El estado se sincroniza entre pestañas del mismo origen.
-- `G-8RCWV9MWFQ` es el identificador temporal de GA4 asignado en `7b638cd` para validación en producción. Dirección de Producto debe confirmar la propiedad definitiva antes de sustituirlo.
-
-## 10) Pipeline de CI/CD
-
-Workflow:
-
-- `.github/workflows/deploy.yml`
-
-Pasos:
-
-1. Checkout y `npm ci`
-2. `npm run check` e instalación de Chromium
-3. Compilación y smoke tests para producción y preview, servidos por Astro Preview
-
-Las pruebas cubren las diez páginas públicas, los dos PDF, el sitemap, robots, respuestas 404, salto al contenido y consentimiento en Chromium con proveedores simulados. También comprueban la disponibilidad de Alexa por idioma, los enlaces del libro, la composición adaptable y los controles de movimiento. El workflow ejecuta comprobaciones de CI. Cloudflare Pages opera el despliegue.
-
-## 11) Estrategia de assets
-
-- Los assets estáticos viven en `public/assets/...`.
-- Las dos portadas comparten el hero, el fondo adaptable (`hero-bg.webp`, `hero-bg-mobile.webp`) y las variantes de Luny (`mascota-hero-es-{352,512,768,1022}.webp`).
-- Cada portada muestra el SVG oficial de su skill en el mismo espacio del hero. Español usa `cuentos-luna-hero.svg` e inglés, `luna-stories-hero.svg`.
-- En tablet y escritorio, CSS amplía el SVG de Luna Stories dentro de ese espacio. El ajuste de tamaño es independiente de la entrada de GSAP.
-- PDFs demo:
-  - ES: `assets/demo/demo.pdf`
-  - EN: `assets/demo/demo_eng.pdf`
-- Checkout por idioma:
-  - ES: `SITE_CONFIG.hotmartUrlEs`
-  - EN: `SITE_CONFIG.hotmartUrlEn`
-
-## 12) Componentes compartidos clave
-
-- `src/layouts/SiteLayout.astro`: shell global (head/nav/footer/cookies/tracking).
-- `src/components/HomePage.astro`: estructura, SEO y hero compartidos. El hero carga GSAP para la entrada y gestiona el cielo con pausa y movimiento reducido.
-- El Quick Link y comando de voz de Cuentos Luna se configuran en `src/config/site.ts`. La burbuja inglesa presenta Luna Stories como futura skill. «Coming soon in English» indica su estado sin enlazar y «How it works» lleva a la explicación de la skill disponible en español.
-- `src/components/StoriesCards.astro`: bloque reutilizable de cards de cuentos (permite ocultar/mostrar encabezado).
-- `src/components/FaqSection.astro`: sección FAQ compartida para ES/EN (TOC, anchors y acordeones).
-
-## 13) Guía de cambios
-
-| Cambio requerido | Archivo(s) principal(es) |
+| Área | Fuente |
 | --- | --- |
-| Origen canónico / flags globales | `src/config/site.ts` |
-| Comportamiento SEO | `src/lib/seo.ts` |
-| Datos estructurados | `src/lib/structured-data.ts` |
-| Layout global/scripts | `src/layouts/SiteLayout.astro` |
-| Presentación de home/cards SEO | `src/components/HomePage.astro`, `src/components/StoriesCards.astro` |
-| Copy ES/EN | `src/i18n/es.ts`, `src/i18n/en.ts` |
-| Estilo global | `public/styles.css` |
-| Robots/sitemap | `src/pages/robots.txt.ts`, `astro.config.mjs` |
-| Deploy y checks | `.github/workflows/deploy.yml` |
+| Shell, navegación, footer, recursos comunes y cookies | `src/layouts/SiteLayout.astro`, `public/assets/js/` |
+| Portadas y composición del hero | `src/components/HomePage.astro`, `HeroLayout.astro`, `HeroDialogue.astro` en `src/components/` |
+| Tarjetas y FAQ | `src/components/StoriesCards.astro`, `src/components/FaqSection.astro` |
+| Textos compartidos y configuración pública | `src/i18n/`, `src/config/site.ts` |
+| Canonical, alternates, previews y JSON-LD | `src/lib/seo.ts`, `src/lib/structured-data.ts`, `src/pages/robots.txt.ts` |
+| Estilos | Bootstrap local, `public/styles.css` y módulos de portada en `src/styles/` |
+| Recursos versionados | `public/assets/`, incluidas imágenes, iconos y demos PDF |
+| Comprobaciones y CI | `tests/`, `.github/workflows/deploy.yml` |
 
-## 14) Checklist antes de release
+| Página | Español | English |
+| --- | --- | --- |
+| Portada | `/` | `/en/` |
+| FAQ | `/faq/` | `/en/faq/` |
+| Privacidad | `/privacy/` | `/en/privacy/` |
+| Términos | `/terms/` | `/en/terms/` |
+| Landing de cuentos | `/3-cuentos-para-dormir/` | `/en/3-minute-bedtime-stories/` |
 
-- `npm run build` pasa.
-- Validación de paridad i18n en verde.
-- Sin cambios manuales en `dist/`.
-- Sin dominios/rutas hardcodeados obsoletos.
-- Sin referencias a Bootstrap CDN en source/build.
-- Smoke tests de rutas/assets en verde.
-- Canonical, hreflang, robots y sitemap correctos para producción.
+Las diez rutas usan barra final y canonical al dominio público, con `hreflang` ES, EN y `x-default`. El grafo de portada y landings incluye `Organization`, `WebSite` y `CreativeWorkSeries`. Las FAQ generan `FAQPage`. `/sitemap.xml` copia el índice generado, que enlaza directamente a los XML de URLs. `/lunytales-v2` y su variante con barra son redirecciones 301 de `public/_redirects` y quedan fuera del sitemap. Cloudflare Pages usa el `404.html` bilingüe de Astro para rutas y recursos inexistentes.
 
-## 15) Notas operativas
+## Responsive y recursos gráficos
 
-- Mantener mensajes de commit y comentarios técnicos en inglés profesional.
-- Mantener commits atómicos y con Conventional Commits.
-- Mantener `/lunytales-v2/` hasta migrar por completo los enlaces externos legacy.
+- El shell carga Bootstrap local y después `public/styles.css`. El hero de portada añade `hero-motion.css`, `hero-mobile.css` y `hero-ambient.css`. `home-section-motion.css` limita las transformaciones de entrada a las superficies marcadas de las portadas.
+- El hero usa la altura disponible después de la navegación. `public/assets/js/nav.js` actualiza `--hero-nav-height` con `ResizeObserver`. La composición compacta y la de dos columnas responden a ancho, altura, orientación, aspecto y tipo de puntero. El hero puede crecer con su contenido.
+- El SVG `cuentos-luna-hero.svg` corresponde a ES y `luna-stories-hero.svg` a EN. Comparten el espacio de composición. En tablet y escritorio, CSS escala el SVG inglés de manera independiente de GSAP.
+- `hero-bg.webp` y `hero-bg-mobile.webp` mantienen el fondo ambiental con `cover`. La escena usa los WebP `mascota-hero-es-{352,512,768,1022}.webp` mediante `srcset` y `sizes`, con dimensiones reservadas y carga prioritaria junto al logo. Las FAQ usan `luny-faq-{512,768,1024}.webp`.
+- Las portadas de Timo, Galen y Lira tienen variantes de 384, 640 y 1100 px con carga diferida. Las demos son `public/assets/demo/demo.pdf` y `public/assets/demo/demo_eng.pdf`. Los SVG y los tamaños WebP usados se versionan para que puedan reconstruirse desde un clon. Al sustituir un recurso, revisar referencias, proporciones, transparencia y encuadre en ambos idiomas. Mantener las dimensiones reservadas y las variantes acordes al tamaño de renderizado.
 
-## 16) Topología de hosting
+## Movimiento y accesibilidad
 
-Flujo de despliegue:
+GSAP procede del paquete npm bloqueado en el lockfile. Las entradas dependen de JavaScript como mejora progresiva sobre HTML completo. Las hojas de estilo, renders estáticos, enlaces y textos son utilizables con JavaScript desactivado.
 
-- Build de Astro → pipeline de despliegue de Cloudflare Pages → origen de Cloudflare Pages → caché edge de Cloudflare → usuario final
+### Entrada del hero
 
+`HomePage.astro` prepara la entrada antes de pintar si hay movimiento habilitado y queda margen de los 420 ms desde la navegación. Se espera la decodificación del logo y la mascota antes de iniciar `src/scripts/hero-motion.ts`. El logo y Luny abren la secuencia y la burbuja los sigue. Después entran el H1, la descripción y los CTA, escalonados en la composición compacta. Si la carga excede el margen o falla, se muestra la composición final. Al interactuar con los CTA, el código los revela en el acto. El movimiento reducido muestra la composición final.
 
-## 17) Decisiones De Cleanup Post-Migración
+### Universo estrellado
 
-- El cutover de hosting quedó completado: `https://lunytales.com` ahora corre en Cloudflare Pages.
-- Se eliminó `public/CNAME` porque el dominio se administra directamente en Cloudflare Pages.
-- `.github/workflows/deploy.yml` se mantiene para checks de CI, pero se retiró la publicación a GitHub Pages.
-- `public/_redirects` se mantiene como fuente de verdad para redirecciones legacy (incluyendo `/lunytales-v2/`).
+`HeroAtmosphere.astro` define estrellas, polvo, bokeh y estrella fugaz sobre el fondo estático. El cielo completo incluye siete destellos, 24 partículas de polvo, cinco de bokeh y una estrella fugaz. El CSS define capas y densidad según el viewport. `hero-ambient-loader.ts` espera la carga y el fin de la entrada del hero. `hero-ambient.ts` reproduce la ambientación cuando el hero está visible y la pestaña activa. El botón de pausa y reanudación controla ese ciclo durante la visita. El modo de movimiento reducido desactiva las líneas de tiempo ambientales y conserva el fondo.
 
+### Secciones inferiores
 
-## 18) Actualizaciones FAQ y navegación (2026-03)
+`home-section-motion-loader.ts` espera la carga inicial y la proximidad de una sección marcada. Descarga `home-section-motion.ts` con ScrollTrigger del mismo paquete GSAP. Las marcas `data-motion-section` y `data-motion` viven en las portadas. `StoriesCards` activa sus marcas mediante la prop `motion`. Las landings usan las tarjetas estáticas y las páginas secundarias carecen del cargador.
 
-- FAQ movida fuera del home y consolidada como páginas dedicadas:
-  - ES: `/faq/`
-  - EN: `/en/faq/`
-- El footer incluye enlace a FAQ por idioma (ES/EN).
-- El header del home incluye FAQ como enlace de apoyo:
-  - ES: `Preguntas frecuentes`
-  - EN: `FAQ`
-- Se refinaron copy, navegación interna por temas (anchors) y consistencia editorial ES/EN.
-- Nomenclatura de producto de LUNY-007: `Luny Tales` es la marca, `Cuentos Luna` la skill disponible en español y `Luna Stories` la futura skill en inglés.
-- QA de ramas: usar siempre la URL estable de rama en Cloudflare Pages (`https://<rama-normalizada>.lunytales-website.pages.dev`) para revisión continua; evitar depender de URLs hash por deploy.
+- **Descubrimiento**. El encabezado asciende. Las cuatro tarjetas se escalonan con giros alternos y expansión elástica breve. Sus notas entran después.
+- **Cuentos**. Las tarjetas se escalonan, las ilustraciones se revelan con máscaras diagonales y recuperan su escala original. Después se revela el texto y los CTA tienen su propia entrada al acercarse al viewport. El recorte existente de la ilustración limita su expansión a la tarjeta.
+- **Cómo funciona**. Las tarjetas entran desde izquierda, abajo y derecha en escritorio. Los iconos y textos tienen movimientos propios. En móvil se usa un desplazamiento vertical por tarjeta.
 
-## 19) Hero FAQ y alineación visual (2026-03)
+ScrollTrigger dispara entradas de una sola ejecución por visita. En escritorio se forman grupos por fila. En tablet, Descubrimiento agrupa de dos en dos con el resto en entradas individuales hasta el breakpoint de escritorio. Móvil activa cada tarjeta al acercarse a su posición. El módulo conserva visible lo que ya está en pantalla al inicializarse. Anclajes, foco y saltos rápidos llevan al estado final. Los contextos restauran estilos y se limpian al cambiar las condiciones de medios, salir de la página o activar movimiento reducido. El scroll y la restauración de posición siguen siendo nativos.
 
-- El hero de FAQ se alineó con el lenguaje visual del hero actual del home:
-  - mismo tratamiento de fondo
-  - mismo enfoque de overlay/degradado
-  - composición responsive ajustada para desktop/tablet/mobile
-- Assets FAQ relevantes:
-  - `public/assets/img/luny-faq.png`
-  - `public/assets/img/hero-bg.jpg` (fondo compartido)
+### Controles accesibles
 
-## 20) Hero principal y mantenibilidad frontend (2026-03)
+El layout ofrece un salto a `#main` que conserva ruta y query y mueve el foco. Los anclajes, el foco visible, las etiquetas de nueva pestaña, las etiquetas del control del cielo y el idioma del documento forman parte del comportamiento de revisión. El cielo es decorativo y queda oculto a tecnologías de asistencia. Validar teclado, movimiento reducido y contenido sin JavaScript al cambiar animaciones.
 
-- Hero del home actualizado con:
-  - nuevo fondo visual
-  - nuevo asset de Luny
-  - overlay CSS para proteger legibilidad del bloque textual sin perder atmósfera.
-- Cleanup técnico aprobado para mantenibilidad (rama `codex/frontend-cleanup`):
-  - scope de estilos del hero del home para evitar bleed global
-  - limpieza de assets no usados e imports muertos.
-- Nota operativa: este cleanup está documentado como línea de mantenimiento y debe revisarse antes de su integración final si aún no está en `main`.
+La aceptación de LUNY-008 midió **0,76 kB gzip** adicionales en la entrada y **20,0 kB gzip** diferidos. En 24 cargas de laboratorio con caché fría, 100 ms de latencia y 1,6 Mb/s de descarga, las medianas de LCP variaron de −24 a +20 ms frente a LUNY-007 y el CLS fue 0. Son medidas de laboratorio, con CPU ×4 en móvil, para la comparación del corte.
 
+## Configuración pública y analítica
 
-## 21) Endurecimiento de performance, accesibilidad y seguridad edge (2026-03-28)
+`src/config/site.ts` centraliza origen, rutas, Quick Link, checkout y el identificador temporal público de GA4 `G-8RCWV9MWFQ`. `astro.config.mjs` usa el mismo origen para generar el sitemap. La compilación local y las pruebas solo requieren Git, Node, npm y, para pruebas de navegador, los binarios de Playwright. El build funciona sin archivos de configuración locales ni credenciales de proveedores.
 
-Alcance implementado:
+| Señal | Efecto |
+| --- | --- |
+| `PUBLIC_DEPLOY_ENV=preview` o `staging`, `PUBLIC_IS_STAGING=true`, o `CF_PAGES` con rama no principal | Preview con `noindex,nofollow` y `Disallow: /`. |
+| `PUBLIC_DEPLOY_ENV=production` sin otras señales de staging activas | Meta `index,follow` y robots `Allow: /`. |
+| `PUBLIC_ASSET_VERSION` opcional | Sufijo de caché para `styles.css` y scripts públicos que lo consumen. Los bundles de Astro llevan hash. |
 
-- Performance de home/hero:
-  - Optimización de LCP centrada en la mascota del hero como `<img>`.
-  - Entrega responsiva en WebP con prioridad de carga ajustada.
-  - Se mantuvo el diseño visual del hero mientras se redujo transferencia innecesaria en mobile.
-- Optimización de portadas de cuentos:
-  - Se añadieron variantes responsivas para `timo`, `galen` y `lira`.
-  - `src/components/StoriesCards.astro` usa `srcset`/`sizes` para evitar servir 1100px cuando no corresponde.
-- Ajustes de accesibilidad:
-  - Se mejoraron áreas táctiles en footer legal mobile y en el disparador de preferencias de cookies.
-  - Se ajustó contraste del banner de cookies y jerarquía visual del nav responsive.
+`consent.js` mantiene GA4 y Meta sin cargar hasta la aceptación. Al retirar el consentimiento, se descartan eventos pendientes, se revoca Meta y se desactiva GA4. El estado se comparte entre pestañas del mismo origen. Con `trackingGate: true`, checkout y demo requieren también `?track=1`. Ambas demos reportan `ViewDemo`. Los indicadores de staging controlan indexación. La separación de propiedades de analítica por entorno sigue pendiente. Los valores públicos y las variables `PUBLIC_*` se exponen al navegador.
 
-Operación en Cloudflare edge:
+## Pruebas e integración
 
-- Security headers gestionados en edge (Cloudflare), no en el código Astro:
-  - `Strict-Transport-Security: max-age=31536000; includeSubDomains`
-  - `X-Frame-Options: SAMEORIGIN`
-  - `Permissions-Policy: geolocation=(), microphone=(), camera=()`
-- Se desactivó la inyección de contenido Managed en `robots.txt` de Cloudflare.
-  - El `robots.txt` público quedó limpio y estándar (`User-agent`, `Allow`, `Sitemap`).
+El [README](../README.md) contiene los comandos completos para un clon nuevo. `tests/site-smoke.test.mjs` cubre las diez rutas, SEO, sitemap, robots, 404, enlaces, consentimiento simulado, skip link y hero. `tests/home-section-motion.test.mjs` cubre el ciclo de vida del movimiento, los grupos por viewport, limpieza, carga tardía y fallida, teclado, anclajes, saltos, movimiento reducido y ausencia en páginas secundarias. `npm run test:smoke` ejecuta ambos archivos y usa Chromium por defecto. `npm run test:motion` ejecuta solo la suite de movimiento. `MOTION_BROWSERS=chromium,firefox,webkit` amplía esa suite localmente. `SMOKE_BASE_URL` elige el servidor y `SMOKE_STAGING=1` exige la política de preview.
 
-Limpieza de repositorio en esta ronda:
+GitHub Actions corre `npm ci`, tipado y los builds de producción y preview con 19 comprobaciones en Chromium por modo. El workflow de `main` también verifica después de la integración. La configuración de CI sigue instalando Node 20 para npm. Usar Node 24 LTS para trabajo local nuevo y cotejar el pendiente de alineación antes de cambiar CI o Pages.
 
-- Se eliminaron variantes huérfanas del hero que ya no tenían referencias en los templates:
-  - `public/assets/img/mascota-512.webp`
-  - `public/assets/img/mascota-768.webp`
-  - `public/assets/img/mascota-1024.webp`
-  - `public/assets/img/mascota-en-512.webp`
-  - `public/assets/img/mascota-en-768.webp`
-  - `public/assets/img/mascota-en-1024.webp`
+## Infraestructura y despliegue
 
-Estado actual (snapshot):
+Cloudflare Pages publica automáticamente desde `main` y genera previews para las ramas habilitadas. GitHub Actions valida las compilaciones. La configuración reproducible del proyecto apunta al repositorio, toma `main` como rama de producción, ejecuta `npm run build` desde la raíz y sirve `dist/`. La cuenta titular de Luny Tales conserva los controles de integración, imagen de build, variables por entorno, DNS, dominio y cabeceras. El dominio público está detrás del proxy y TLS de Cloudflare. Confirmar los valores efectivos en esa cuenta antes de migrar o recrear el proyecto. [Imagen de build de Pages](https://developers.cloudflare.com/pages/configuration/build-image/)
 
-- Security Headers reportado en revisión operativa: `A`.
-- Lighthouse del home en rango alto tras este pase de performance (el valor exacto puede variar por corrida).
+Para construir localmente basta acceso al repositorio y al registro npm. Documentar los nombres de variables y el propósito de los accesos. GitHub requiere permisos de rama y PR para publicar. Cloudflare requiere los permisos del proyecto y DNS para administrarlos. Las consolas de Alexa, Hotmart, GA4 y Meta se usan para sus verificaciones o cambios propios. Las credenciales pertenecen a los mecanismos de autenticación de cada proveedor y al gestor de secretos autorizado.
 
-Decisiones y tradeoffs explícitos:
+En una publicación, revisar en el PR los checks `CI Checks` y `Cloudflare Pages` para el SHA exacto. Abrir el alias de rama y usar la URL inmutable del check para verificar un build específico. Comprobar el bloqueo de indexación en preview. Tras fusionar, comprobar el check de Pages del SHA de `main`, ambas portadas públicas, los recursos del build y el suite de humo con analítica simulada. Una regresión confirmada se revierte mediante un PR que revierte el commit integrado y se vuelve a comprobar la versión publicada. [Flujo de integración](../CONTRIBUTING.md)
 
-- `Content-Security-Policy` se pospone a una fase dedicada para evitar romper recursos de terceros en esta ronda.
-- No se hizo refactor agresivo de CSS.
-- El orden de CSS se mantiene estable (`bootstrap` primero, `styles.css` después) para preservar el estilo aprobado de CTA.
+## Pendientes de mantenimiento
 
+| Pendiente | Estado verificado y siguiente comprobación |
+| --- | --- |
+| Node y automatización de CI | GitHub Actions instala Node 20 para npm y reporta la retirada del runtime de las acciones `checkout@v4` y `setup-node@v4`. Alinear a Node 24 LTS en otra intervención, tras confirmar la imagen y `NODE_VERSION` de Pages. [Soporte de Node](https://nodejs.org/en/about/previous-releases) · [Runtime de Actions](https://blog.github.com/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/) |
+| Dominios alternativos | El 3 de diciembre de 2026, `www.lunytales.com/en/faq/?source=qa` devolvía 404. El alias raíz `lunytales-website.pages.dev` devolvía 200 con canonical a lunytales.com. Queda pendiente acordar redirecciones permanentes con ruta y query preservadas, manteniendo independientes los aliases de preview. [Redirección de www](https://developers.cloudflare.com/pages/how-to/www-redirect/) · [Redirección de pages.dev](https://developers.cloudflare.com/pages/how-to/redirect-to-custom-domain/) |
+| Analítica | Confirmar la propiedad GA4 definitiva, separar preview y producción y verificar los eventos con las cuentas de los proveedores. La revisión del aviso web de privacidad corresponde a Producto. |
+| Dependencias | `npm audit` del 3 de diciembre de 2026 reportó seis paquetes afectados, incluidos Astro y dependencias transitivas. El artefacto público es HTML y recursos estáticos, sin runtime de servidor Astro. Repetir el análisis y comprobar la exposición de build y desarrollo antes de actualizar. [Evaluación histórica LUNY-001A](LUNY-001A.md) |
+| Políticas del edge | La portada pública observada envía HSTS, `X-Frame-Options` y `Permissions-Policy`. La CSP de la portada continúa pendiente de una intervención autorizada que compruebe scripts propios y de terceros. |
+| Recursos heredados | `public/assets/img/` conserva arte de etapas previas, como `logo2.svg` y `hero-title-en.svg`. Revisar referencias externas, navegación directa y caché antes de retirar recursos. |
+| Validación física | El Quick Link se comprueba por HTTP. La apertura de la skill requiere un dispositivo o aplicación Alexa vinculados. Las mediciones responsive y de movimiento de este cierre usan navegadores automatizados. |
 
-Decisión de cierre de ronda (fin de este pase técnico):
-
-- En esta ronda se resolvió correctamente el descubrimiento/prioridad de LCP y la jerarquía de headings.
-- La deuda principal de performance pendiente sigue siendo CSS no usado / carga de Bootstrap.
-- Esa deuda queda diferida explícitamente a una fase futura separada.
-- En esta fase no se harán más micro-optimizaciones de bajo retorno para evitar riesgo visual y mantener el foco en marketing.
-
-## 22) Flujo de main protegida (2026-04)
-
-- `main` ahora debe tratarse operativamente como rama protegida.
-- Todo cambio debe iniciar en una rama distinta de `main`, por ejemplo `feature/*`, `fix/*`, `chore/*` o `docs/*`.
-- Toda integración hacia `main` debe ocurrir mediante pull request.
-- `CI Checks` en `.github/workflows/deploy.yml` corre en pushes a `main` y en pull requests dirigidos a `main`; si falla, debe bloquear el merge.
-- La revisión funcional de ramas debe seguir usando la URL estable de Cloudflare Pages por rama (`https://<rama-normalizada>.lunytales-website.pages.dev`).
-- Las acciones de GitHub para este repositorio se están ejecutando actualmente con la cuenta `menciajoel` dentro del contexto del repositorio `lunytales`.
+[LUNY-001A](LUNY-001A.md) conserva evidencia del corte previo. La operación vigente se describe en este manual.

@@ -7,6 +7,7 @@ import { createHomeStructuredData } from "../lib/structured-data";
 import "../styles/hero-motion.css";
 import "../styles/hero-ambient.css";
 import "../styles/hero-mobile.css";
+import "../styles/home-section-motion.css";
 import HeroAtmosphere from "./HeroAtmosphere.astro";
 import HeroDialogue from "./HeroDialogue.astro";
 import HeroLayout from "./HeroLayout.astro";
@@ -149,17 +150,17 @@ const mascotImage = {
   </button>
 </header>
 
-<section class="py-5 bg-white border-top" id="incluye">
+<section class="py-5 bg-white border-top" id="incluye" data-motion-section="discovery">
   <div class="container">
-    <h2 class="fw-bold mb-4">{strings.includes.title}</h2>
+    <h2 class="fw-bold mb-4" data-motion="heading">{strings.includes.title}</h2>
 
     <div class="row g-3">
       {strings.includes.items.map((item, index) => (
-        <div class="col-md-6 col-lg-3">
-          <div class={`card h-100 incluye-card ${includeCardClasses[index] ?? ""}`}>
+        <div class="col-md-6 col-lg-3" data-motion="item">
+          <div class={`card h-100 incluye-card ${includeCardClasses[index] ?? ""}`} data-motion="surface">
             <div class="card-body">
               <h3 class="fw-bold h6 m-0">{item.title}</h3>
-              <div class="incluye-note small mt-1">{item.note}</div>
+              <div class="incluye-note small mt-1" data-motion="detail">{item.note}</div>
             </div>
           </div>
         </div>
@@ -168,11 +169,11 @@ const mascotImage = {
   </div>
 </section>
 
-<section class="py-5" id="a-dormir-3-cuentos">
+<section class="py-5" id="a-dormir-3-cuentos" data-motion-section="stories">
   <div class="container">
-    <StoriesCards lang={lang} />
+    <StoriesCards lang={lang} motion />
 
-    <div class="mt-4 d-flex flex-column flex-lg-row gap-3 align-items-start cta-stack" id="comprar">
+    <div class="mt-4 d-flex flex-column flex-lg-row gap-3 align-items-start cta-stack" id="comprar" data-motion="actions">
       <a
         class="btn btn-primary btn-pill btn-luny px-4"
         href={hotmartUrl}
@@ -180,6 +181,7 @@ const mascotImage = {
         rel="noopener noreferrer"
         aria-label={strings.stories.buyAria}
         data-meta-event="InitiateCheckout"
+        data-motion="surface"
       >
         {strings.stories.buyNow}
       </a>
@@ -190,6 +192,7 @@ const mascotImage = {
         rel="noopener noreferrer"
         aria-label={strings.stories.demoAria}
         data-meta-event="ViewDemo"
+        data-motion="surface"
       >
         {strings.stories.demo}
       </a>
@@ -197,19 +200,19 @@ const mascotImage = {
   </div>
 </section>
 
-<section class="py-5" id="como">
+<section class="py-5" id="como" data-motion-section="steps">
   <div class="container">
-    <h2 class="fw-bold mb-4">{strings.how.title}</h2>
+    <h2 class="fw-bold mb-4" data-motion="heading">{strings.how.title}</h2>
 
     <div class="row g-3">
       {strings.how.items.map((item, index) => (
-        <div class="col-lg-4">
-          <div class={`how-pill ${howPillClasses[index] ?? howPillClasses[0]}`}>
-            <div class="how-pill__text">
+        <div class="col-lg-4" data-motion="item">
+          <div class={`how-pill ${howPillClasses[index] ?? howPillClasses[0]}`} data-motion="surface">
+            <div class="how-pill__text" data-motion="detail">
               <h3 class="how-pill__title">{item.title}</h3>
               <div class="how-pill__desc">{item.description}</div>
             </div>
-            <img class="how-pill__icon" src={`assets/icons/${howIconPaths[index] ?? howIconPaths[0]}`} alt="" loading="lazy">
+            <img class="how-pill__icon" src={`assets/icons/${howIconPaths[index] ?? howIconPaths[0]}`} alt="" loading="lazy" data-motion="art">
           </div>
         </div>
       ))}
@@ -234,4 +237,10 @@ const mascotImage = {
 
   const atmosphere = document.querySelector<HTMLElement>(".hero-luny--home");
   if (atmosphere) prepareHeroAtmosphere(atmosphere);
+</script>
+
+<script>
+  import { loadHomeSectionMotion } from "../scripts/home-section-motion-loader";
+
+  loadHomeSectionMotion();
 </script>

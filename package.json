@@ -8,7 +8,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
-    "test:smoke": "node --test tests/site-smoke.test.mjs"
+    "test:smoke": "node --test --test-concurrency=1 tests/site-smoke.test.mjs tests/home-section-motion.test.mjs",
+    "test:motion": "node --test tests/home-section-motion.test.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.2",

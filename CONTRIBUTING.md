@@ -1,59 +1,34 @@
-# Contributing
+# Contributing and releasing
 
-`main` is treated as a protected branch for `lunytales/lunytales-website`.
-All changes should flow through feature branches, pull requests, and CI validation before merge.
+GitHub `main` is the current source for the website and its documentation. LUNY-008 closes active development. Subsequent changes should have an agreed maintenance scope.
 
-GitHub operations for this repository are currently executed by the `menciajoel` account inside the `lunytales` repository.
+## Prepare a change
 
-## Default flow
+1. Follow the [fresh-clone setup](README.md#puesta-en-marcha-desde-un-clon-nuevo).
+2. Sync `main` and start a branch.
 
-1. Sync `main` before starting work.
+   ```bash
+   git switch main
+   git pull --ff-only origin main
+   git switch -c fix/short-description
+   ```
 
-```bash
-git switch main
-git pull --ff-only origin main
-```
+   Use `feature/`, `fix/`, `chore/`, or `docs/` as appropriate. Keep commits focused and write commit messages in English.
+3. Run type checking, a build, and the relevant browser tests. Verify both languages for shared layout, copy, SEO, or motion changes. For motion changes, review desktop, tablet, mobile, reduced motion, keyboard, and anchoring. Update both [English](docs/PROJECT_HANDBOOK.md) and [Spanish](docs/PROJECT_HANDBOOK.es.md) handbooks when a durable behavior changes.
+4. Push the branch and open a pull request into `main`. Include the scope, validation evidence, and any rollback considerations. Integrate through the PR.
 
-2. Create a branch from the latest `main`.
+## Verify and release
 
-```bash
-git switch -c feature/short-description
-```
+1. Wait for `CI Checks` and `Cloudflare Pages` on the PR head. Use the branch alias reported by Pages for ongoing review. Use the immutable deployment URL from the check to match the exact candidate. Verify that the preview blocks indexing.
+2. Merge an approved change after the relevant checks pass. Cloudflare Pages deploys `main` automatically.
+3. On the merge SHA, verify the Pages deployment and the workflow on `main`. Check both public homepages and requested assets. Verify canonical URLs and robots directives and run the production smoke suite with analytics mocked.
 
-Allowed prefixes:
+   ```bash
+   SMOKE_BASE_URL=https://lunytales.com SMOKE_STAGING=0 npm run test:smoke
+   ```
 
-- `feature/` for product or UX work
-- `fix/` for bugs or regressions
-- `chore/` for maintenance and dependency work
-- `docs/` for documentation-only changes
+4. Sync local `main` using `git pull --ff-only origin main` and record the PR and deployed SHA.
 
-3. Make the change and validate locally.
+If a regression is found before merge, hold integration. After merge, revert the integrated change on a branch and use a PR through the existing pipeline. For a squash merge, revert the squash commit. For a merge commit, use its first parent as the mainline. Verify the resulting deployment and public smoke tests. This preserves the history of `main`.
 
-```bash
-npm ci
-npm run build
-```
-
-4. Open a pull request to `main`.
-
-5. Review the stable Cloudflare Pages branch preview:
-
-```text
-https://<normalized-branch>.lunytales-website.pages.dev
-```
-
-6. Merge only after `CI Checks` passes on the pull request.
-
-## Pull request expectations
-
-- Keep commits atomic and use professional English commit messages.
-- Do not edit `dist/` manually.
-- Include a short testing summary in the PR body.
-- If the change touches routing, SEO, or i18n behavior, verify `/`, `/en/`, `/faq/`, `/en/faq/`, `/robots.txt`, and `/sitemap.xml`.
-- If the change affects UI or copy, include the Cloudflare Pages preview URL in the PR.
-
-## Protected main rules
-
-- No direct pushes to `main`.
-- No force-push or history rewrite on `main`.
-- Treat a failing `CI Checks` run as a merge blocker.
+See the [technical handbook](docs/PROJECT_HANDBOOK.md#infrastructure-and-deployment) for external access, variables, and Pages verification.

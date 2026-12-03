@@ -1,0 +1,6 @@
+/* Independent transforms leave the cards' existing hover transforms in place. */
+[data-motion-section] [data-motion="surface"]{
+  translate: var(--entrance-translate, none);
+  rotate: var(--entrance-rotate, none);
+  scale: var(--entrance-scale, none);
+}
