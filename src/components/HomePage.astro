@@ -1,6 +1,7 @@
 ---
 import { SITE_CONFIG, toHref } from "../config/site";
 import { getStrings, type Language } from "../i18n";
+import { alexaHeroVoiceCommandEs } from "../i18n/es";
 import StoriesCards from "./StoriesCards.astro";
 
 interface Props {
@@ -9,6 +10,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const strings = getStrings(lang);
+const isSpanish = lang === "es";
 
 const includeCardClasses = [
   "incluye-card--1",
@@ -23,7 +25,8 @@ const howIconPaths = ["libro.webp", "audio.webp", "luna.webp"] as const;
 const hotmartUrl = lang === "en" ? SITE_CONFIG.hotmartUrlEn : SITE_CONFIG.hotmartUrlEs;
 const demoPdfPath = lang === "en" ? SITE_CONFIG.paths.demoPdfEn : SITE_CONFIG.paths.demoPdf;
 const currentLangHomePath = lang === "en" ? SITE_CONFIG.paths.homeEn : SITE_CONFIG.paths.home;
-const includeSectionHref = `${toHref(currentLangHomePath)}#incluye`;
+const heroPrimaryHref = isSpanish ? SITE_CONFIG.alexaActivationUrlEs : hotmartUrl;
+const heroSecondaryHref = `${toHref(currentLangHomePath)}#${isSpanish ? "como" : "incluye"}`;
 const mascotImageSrc = "assets/img/mascota-luny-640.webp";
 const mascotImageSrcSet =
   "assets/img/mascota-luny-512.webp 512w, assets/img/mascota-luny-640.webp 640w, assets/img/mascota-luny-768.webp 768w, assets/img/mascota-luny-1024.webp 1024w";
@@ -48,21 +51,22 @@ const mascotImageSizes = "(max-width: 575.98px) 78vw, (max-width: 991.98px) 84vw
 
         <p class="hero-subtitle mb-4">{strings.hero.subtitle}</p>
 
-        <div class="d-flex flex-wrap gap-3" id="comprar">
+        <div class="d-flex flex-wrap gap-3" id={isSpanish ? undefined : "comprar"}>
           <a
             class="btn btn-primary btn-pill btn-luny px-4"
-            href={hotmartUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={heroPrimaryHref}
+            target={isSpanish ? undefined : "_blank"}
+            rel={isSpanish ? undefined : "noopener noreferrer"}
             aria-label={strings.hero.buyAria}
-            data-meta-event="InitiateCheckout"
+            data-meta-event={isSpanish ? undefined : "InitiateCheckout"}
           >
             {strings.hero.buyNow}
           </a>
-          <a class="btn btn-outline-mint btn-pill btn-luny px-4" href={includeSectionHref}>
+          <a class="btn btn-outline-mint btn-pill btn-luny px-4" href={heroSecondaryHref}>
             {strings.hero.includeCta}
           </a>
         </div>
+        {isSpanish && <p class="hero-subtitle mt-3 mb-0">{alexaHeroVoiceCommandEs}</p>}
       </div>
 
       <div class="col-lg-6 text-center text-lg-end">
@@ -106,7 +110,7 @@ const mascotImageSizes = "(max-width: 575.98px) 78vw, (max-width: 991.98px) 84vw
   <div class="container">
     <StoriesCards lang={lang} />
 
-    <div class="mt-4 d-flex flex-column flex-lg-row gap-3 align-items-start cta-stack">
+    <div class="mt-4 d-flex flex-column flex-lg-row gap-3 align-items-start cta-stack" id={isSpanish ? "comprar" : undefined}>
       <a
         class="btn btn-primary btn-pill btn-luny px-4"
         href={hotmartUrl}

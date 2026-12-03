@@ -1,3 +1,7 @@
+const alexaInvocation = "«Alexa, abre cuentos luna»";
+
+export const alexaHeroVoiceCommandEs = `Solo di: ${alexaInvocation}.`;
+
 export const es = {
   meta: {
     title: "Cuentos para dormir para niños | Luny Tales",
@@ -30,9 +34,9 @@ export const es = {
     logoAlt: "A dormir en 3 cuentos",
     title: "Cuentos y música para acompañar sus noches",
     subtitle: "Historias originales y melodías relajantes para hacer de la hora de dormir un momento mágico. Disfruta de Cuentos Luna completamente gratis en Amazon Alexa.",
-    buyNow: "Comprar ahora",
-    buyAria: "Comprar ahora Luny Tales en Hotmart (hero)",
-    includeCta: "Ver qué incluye",
+    buyNow: "Activar gratis en Alexa",
+    buyAria: "Activar gratis en Alexa la skill Cuentos Luna",
+    includeCta: "Cómo funciona",
     mascotAlt: "Luny, el búho mascota de Luny Tales",
   },
   includes: {
@@ -86,7 +90,7 @@ export const es = {
     items: [
       {
         title: "Llama a Luny",
-        description: "Solo di «Alexa, abre cuentos luna».",
+        description: `Solo di ${alexaInvocation}.`,
       },
       {
         title: "Elige cuento o música",

@@ -19,6 +19,8 @@ export const SITE_CONFIG = {
   origin: "https://lunytales.com",
   hotmartUrlEs: "https://pay.hotmart.com/H100949723W?off=94i6su53",
   hotmartUrlEn: "https://pay.hotmart.com/K104828315K",
+  // Provisional Alexa app link until the activation flow is verified.
+  alexaActivationUrlEs: "https://alexa.amazon.com/spa/index.html#skills/dp/B0GMR73K6X",
   // Temporary production validation property. See the analytics section of the handbook.
   gaMeasurementId: "G-8RCWV9MWFQ",
   paths: {

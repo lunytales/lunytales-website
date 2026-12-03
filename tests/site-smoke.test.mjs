@@ -143,6 +143,27 @@ test("keyboard skip preserves the route, query and main focus", async (t) => {
   }
 });
 
+test("Spanish hero offers Alexa while the book keeps its checkout and demo", async (t) => {
+  const { page } = await openPage(t);
+  await page.goto("/");
+  const hero = page.locator("header.hero-luny");
+  const activation = hero.getByRole("link", { name: /^Activar gratis en Alexa/ });
+  const destination = new URL(await activation.getAttribute("href"));
+  assert.equal(destination.protocol, "https:");
+  assert.match(destination.hostname, /^alexa(?:-skills)?\.amazon\./);
+  assert.equal(await activation.getAttribute("data-meta-event"), null);
+  assert.equal(await hero.getByText("Solo di: «Alexa, abre cuentos luna».", { exact: true }).count(), 1);
+
+  const checkout = page.locator('#a-dormir-3-cuentos #comprar a[data-meta-event="InitiateCheckout"]');
+  assert.equal(new URL(await checkout.getAttribute("href")).hostname, "pay.hotmart.com");
+  const demo = page.locator('#a-dormir-3-cuentos a[data-meta-event="ViewDemo"]');
+  assert.equal(await demo.getAttribute("href"), "assets/demo/demo.pdf");
+
+  await page.locator("#cookieReject").click();
+  await hero.getByRole("link", { name: "Cómo funciona", exact: true }).click();
+  await page.waitForURL("**/#como");
+});
+
 async function clickTrackedLink(page, eventName) {
   const link = page.locator(`[data-meta-event="${eventName}"]`).first();
   await link.evaluate((element) => {
