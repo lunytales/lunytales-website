@@ -1393,7 +1393,8 @@ button:focus-visible{
   }
 
   .hero-luny--home .hero-logo{
-    width: clamp(12rem, calc(var(--hero-stable-height) * .66), 31.25rem);
+    --hero-logo-width: clamp(12rem, calc(var(--hero-stable-height) * .66), 31.25rem);
+    width: calc(var(--hero-logo-width) + var(--hero-logo-extra-width, 0px));
   }
 
   .hero-luny--home .hero-mascota{

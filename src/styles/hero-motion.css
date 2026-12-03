@@ -52,6 +52,31 @@
   pointer-events: none;
 }
 
+@media (min-width: 48rem) and (min-height: 30rem), (min-width: 62rem){
+  .hero-copy{
+    --hero-copy-lift: clamp(.5rem, calc(var(--hero-stable-height) * .012), 1rem);
+    position: relative;
+    /* Keep the original row and its art column in place. */
+    inset-block-start: calc(-1 * min(var(--hero-copy-lift), max(0px, var(--hero-padding-start) - .75rem)));
+  }
+}
+
+@media (min-width: 48rem) and (min-height: 30rem) and (orientation: landscape){
+  .hero-copy{
+    --hero-copy-lift: clamp(.5rem, calc(var(--hero-stable-height) * .016), 1.125rem);
+  }
+}
+
+@media (min-width: 62rem) and (orientation: landscape) and (hover: hover) and (pointer: fine){
+  .hero-copy{
+    --hero-copy-lift: clamp(2.1875rem, calc(var(--hero-stable-height) * .045), 3.125rem);
+  }
+
+  .hero-copy .hero-logo{
+    --hero-logo-extra-width: clamp(0px, calc((var(--hero-stable-height) - 42rem) * .65), calc(var(--hero-logo-width) * .1));
+  }
+}
+
 @media (min-width: 62rem){
   .hero-dialogue{
     align-self: flex-start;
