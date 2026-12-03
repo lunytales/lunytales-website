@@ -74,7 +74,7 @@ const resolvedLegalNavLabel = legalNavLabel ?? strings.nav.home;
 const brandHref = currentLangHomeHref;
 const footerLogoHref = currentLangHomeHref;
 const contactMailto = createContactMailto(strings.footer.email, lang);
-const assetVersion = import.meta.env.PUBLIC_ASSET_VERSION ?? "20260329r2";
+const assetVersion = import.meta.env.PUBLIC_ASSET_VERSION ?? "20261202r1";
 const structuredDataNodes = normalizeStructuredData(structuredData);
 const shouldPreloadHeroBackground = routeKey === "home" || routeKey === "faq";
 
@@ -147,7 +147,7 @@ const primaryOgImage = seo.og.images[0];
 </head>
 
 <body class="bg-light luny">
-  <a class="skip-link" href="#main">{strings.a11y.skipToContent}</a>
+  <a class="skip-link" href={`${Astro.url.pathname}#main`}>{strings.a11y.skipToContent}</a>
 
   <nav class="navbar navbar-expand-lg navbar-luny sticky-top" aria-label={strings.a11y.mainNav}>
     <div class="container">
@@ -224,7 +224,7 @@ const primaryOgImage = seo.og.images[0];
     </div>
   </nav>
 
-  <main id="main" role="main">
+  <main id="main" role="main" tabindex="-1">
     <slot />
   </main>
 

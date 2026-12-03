@@ -1,4 +1,5 @@
 // @ts-check
+import { copyFile } from 'node:fs/promises';
 import { defineConfig } from 'astro/config';
 
 import sitemap from '@astrojs/sitemap';
@@ -17,5 +18,13 @@ export default defineConfig({
         return pathname !== LEGACY_REDIRECT_PATH;
       },
     }),
+    {
+      name: 'lunytales-sitemap-entrypoint',
+      hooks: {
+        'astro:build:done': async ({ dir }) => {
+          await copyFile(new URL('sitemap-index.xml', dir), new URL('sitemap.xml', dir));
+        },
+      },
+    },
   ],
 });

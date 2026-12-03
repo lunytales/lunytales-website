@@ -1,0 +1,252 @@
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { chromium } from "playwright";
+
+const baseUrl = process.env.SMOKE_BASE_URL ?? "http://127.0.0.1:4173";
+const siteOrigin = "https://lunytales.com";
+const staging = process.env.SMOKE_STAGING === "1";
+const routePairs = [
+  ["/", "/en/"],
+  ["/faq/", "/en/faq/"],
+  ["/privacy/", "/en/privacy/"],
+  ["/terms/", "/en/terms/"],
+  ["/3-cuentos-para-dormir/", "/en/3-minute-bedtime-stories/"],
+];
+
+let browser;
+
+before(async () => {
+  browser = await chromium.launch();
+});
+
+after(async () => {
+  await browser?.close();
+});
+
+async function openPage(t, holdAnalytics = Promise.resolve()) {
+  const context = await browser.newContext({ baseURL: baseUrl });
+  t.after(() => context.close());
+  const analyticsRequests = [];
+  await context.route("**/*", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === new URL(baseUrl).origin) {
+      await route.continue();
+    } else if (url.hostname === "connect.facebook.net" || url.hostname === "www.googletagmanager.com") {
+      analyticsRequests.push(url.hostname);
+      await holdAnalytics;
+      const metaMock = `
+        window.mockMetaCalls = [];
+        window.fbq.callMethod = (...args) => window.mockMetaCalls.push(args);
+      `;
+      await route.fulfill({
+        contentType: "application/javascript",
+        body: url.hostname === "connect.facebook.net" ? metaMock : "",
+      });
+    } else {
+      await route.abort();
+    }
+  });
+  const page = await context.newPage();
+  return { context, page, analyticsRequests };
+}
+
+test("ten pages use their final canonicals, language alternates and intended robots policy", async (t) => {
+  const { page } = await openPage(t);
+  for (const [es, en] of routePairs) {
+    for (const [lang, path] of [["es", es], ["en", en]]) {
+      const response = await page.goto(path);
+      assert.equal(response.status(), 200, path);
+      assert.equal(new URL(response.url()).pathname, path);
+      const html = await page.evaluate(() => ({
+        language: document.documentElement.lang,
+        canonical: document.querySelector('link[rel="canonical"]')?.href,
+        ogUrl: document.querySelector('meta[property="og:url"]')?.content,
+        robots: document.querySelector('meta[name="robots"]')?.content,
+        alternates: Object.fromEntries(
+          [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((a) => [a.hreflang, a.href]),
+        ),
+        skipPath: new URL(document.querySelector(".skip-link").href).pathname,
+        structuredData: [...document.querySelectorAll('script[type="application/ld+json"]')]
+          .map((script) => JSON.parse(script.textContent)),
+      }));
+      assert.equal(html.language, lang, path);
+      assert.equal(html.canonical, siteOrigin + path, path);
+      assert.equal(html.ogUrl, html.canonical, path);
+      assert.equal(html.robots, staging ? "noindex,nofollow" : "index,follow", path);
+      assert.deepEqual(html.alternates, {
+        es: siteOrigin + es,
+        en: siteOrigin + en,
+        "x-default": siteOrigin + es,
+      }, path);
+      assert.equal(html.skipPath, path);
+      if (es === "/") {
+        const types = html.structuredData.flatMap((item) => (item["@graph"] ?? []).map((node) => node["@type"]));
+        for (const type of ["Organization", "WebSite", "CreativeWorkSeries"]) {
+          assert.ok(types.includes(type), `${path}: missing ${type}`);
+        }
+      }
+    }
+  }
+});
+
+test("sitemaps list the ten canonical pages and unknown paths return 404", async (t) => {
+  const { context, page } = await openPage(t);
+  const read = async (path, status = 200) => {
+    const response = await context.request.get(path, { maxRedirects: 0 });
+    assert.equal(response.status(), status, path);
+    return response.text();
+  };
+  const parseSitemap = (xml) => page.evaluate((source) => {
+    const document = new DOMParser().parseFromString(source, "application/xml");
+    return {
+      type: document.documentElement.localName,
+      locations: [...document.getElementsByTagNameNS("*", "loc")].map((node) => node.textContent),
+    };
+  }, xml);
+
+  const index = await read("/sitemap.xml");
+  assert.equal(index, await read("/sitemap-index.xml"));
+  const { type, locations } = await parseSitemap(index);
+  assert.equal(type, "sitemapindex");
+  assert.ok(locations.length);
+  const canonicals = [];
+  for (const child of locations) {
+    assert.equal(new URL(child).origin, siteOrigin);
+    const sitemap = await parseSitemap(await read(new URL(child).pathname));
+    assert.equal(sitemap.type, "urlset");
+    canonicals.push(...sitemap.locations);
+  }
+  assert.deepEqual(canonicals.sort(), routePairs.flat().map((path) => siteOrigin + path).sort());
+
+  const robots = await read("/robots.txt");
+  assert.ok(robots.includes(staging ? "Disallow: /\n" : "Allow: /\n"));
+  assert.ok(robots.includes(`Sitemap: ${siteOrigin}/sitemap.xml`));
+  for (const path of ["/missing-page/", "/en/missing-page/", "/assets/img/missing.webp", "/assets/js/missing.js"]) {
+    const html = await read(path, 404);
+    assert.ok(html.includes("Page not found"), path);
+    assert.ok(html.includes('content="noindex,follow"'), path);
+  }
+  for (const path of ["/styles.css", "/assets/demo/demo.pdf", "/assets/demo/demo_eng.pdf"]) {
+    await read(path);
+  }
+});
+
+test("keyboard skip preserves the route, query and main focus", async (t) => {
+  const { page } = await openPage(t);
+  for (const path of ["/faq/", "/en/faq/?track=1&source=smoke"]) {
+    await page.goto(path);
+    await page.keyboard.press("Tab");
+    assert.equal(await page.evaluate(() => document.activeElement.className), "skip-link");
+    await page.keyboard.press("Enter");
+    await page.waitForURL(`**${path}#main`);
+    assert.equal(await page.evaluate(() => document.activeElement.id), "main");
+  }
+});
+
+async function clickTrackedLink(page, eventName) {
+  const link = page.locator(`[data-meta-event="${eventName}"]`).first();
+  await link.evaluate((element) => {
+    element.addEventListener("click", (event) => event.preventDefault(), { once: true });
+  });
+  await link.click();
+}
+
+async function metaEvents(page) {
+  return page.evaluate(() => window.mockMetaCalls
+    .filter(([action]) => action === "track" || action === "trackCustom")
+    .map(([, name]) => name));
+}
+
+async function acceptAndWaitForTags(page) {
+  await page.locator("#cookieAccept").click();
+  await page.waitForFunction(() =>
+    window.mockMetaCalls?.some(([, name]) => name === "PageView")
+    && window.dataLayer?.some(([action]) => action === "config"),
+  );
+}
+
+test("ordinary visits require consent for page views and keep commerce tracking gated", async (t) => {
+  const { page, analyticsRequests } = await openPage(t);
+  await page.goto("/");
+  await page.locator("#cookieBanner").waitFor();
+  assert.deepEqual(analyticsRequests, []);
+  await page.locator("#cookieReject").click();
+  assert.deepEqual(analyticsRequests, []);
+  await page.locator("#cookiePrefs").click();
+  await acceptAndWaitForTags(page);
+  await clickTrackedLink(page, "InitiateCheckout");
+  await clickTrackedLink(page, "ViewDemo");
+  assert.deepEqual(await metaEvents(page), ["PageView"]);
+  assert.deepEqual(analyticsRequests.sort(), ["connect.facebook.net", "www.googletagmanager.com"]);
+});
+
+for (const [lang, path] of [["ES", "/"], ["EN", "/en/"]]) {
+  test(`${lang} demo and checkout record once, then stop on withdrawal and resume only after acceptance`, async (t) => {
+    const { page } = await openPage(t);
+    await page.goto(`${path}?track=1`);
+    await page.locator("#cookieBanner").waitFor();
+    await acceptAndWaitForTags(page);
+    const demo = await page.locator('[data-meta-event="ViewDemo"]').getAttribute("href");
+    assert.equal(demo, lang === "ES" ? "assets/demo/demo.pdf" : "assets/demo/demo_eng.pdf");
+
+    await page.waitForFunction(() => performance.getEntriesByType("resource").some(({ name }) => name.includes("/tracking.js?")));
+    await clickTrackedLink(page, "InitiateCheckout");
+    await clickTrackedLink(page, "ViewDemo");
+    assert.deepEqual(await metaEvents(page), ["PageView", "InitiateCheckout", "ViewDemo"]);
+    await page.locator("#cookiePrefs").click();
+    await page.locator("#cookieReject").click();
+    await clickTrackedLink(page, "InitiateCheckout");
+    await clickTrackedLink(page, "ViewDemo");
+    assert.deepEqual(await metaEvents(page), ["PageView", "InitiateCheckout", "ViewDemo"]);
+    assert.ok(await page.evaluate(() => window.mockMetaCalls.some(([action, name]) => action === "consent" && name === "revoke")));
+    assert.equal(await page.evaluate(() => window[`ga-disable-${window.__LUNY_CONFIG.analytics.gaMeasurementId}`]), true);
+
+    await page.locator("#cookiePrefs").click();
+    await acceptAndWaitForTags(page);
+    await clickTrackedLink(page, "ViewDemo");
+    assert.deepEqual(await metaEvents(page), ["PageView", "InitiateCheckout", "ViewDemo", "ViewDemo"]);
+    assert.equal(await page.evaluate(() => window.dataLayer.filter(([action]) => action === "config").length), 1);
+  });
+}
+
+test("revocation discards pending clicks and prevents late SDK initialization until reaccepted", async (t) => {
+  let releaseAnalytics;
+  const holdAnalytics = new Promise((resolve) => { releaseAnalytics = resolve; });
+  const { page } = await openPage(t, holdAnalytics);
+  try {
+    await page.goto("/en/?track=1");
+    await page.locator("#cookieAccept").click();
+    await page.evaluate(() => window.__lunyTrackCommerceEvent("track", "InitiateCheckout"));
+    await page.locator("#cookiePrefs").click();
+    await page.locator("#cookieReject").click();
+    await page.evaluate(() => window.__lunyTrackCommerceEvent("trackCustom", "ViewDemo"));
+    releaseAnalytics();
+
+    await page.waitForFunction(() =>
+      window.mockMetaCalls?.some(([action, name]) => action === "consent" && name === "revoke")
+      && window.dataLayer?.some(([action, , state]) => action === "consent" && state.analytics_storage === "denied"),
+    );
+    assert.deepEqual(await metaEvents(page), []);
+    assert.equal(await page.evaluate(() => window.fbq.queue.length), 0);
+    assert.equal(await page.evaluate(() => window.dataLayer.some(([action]) => action === "config")), false);
+
+    await page.locator("#cookiePrefs").click();
+    await acceptAndWaitForTags(page);
+    assert.deepEqual(await metaEvents(page), ["PageView"]);
+  } finally {
+    releaseAnalytics();
+  }
+});
+
+test("withdrawing in another tab stops events in the open page", async (t) => {
+  const { context, page } = await openPage(t);
+  await page.goto("/?track=1");
+  await acceptAndWaitForTags(page);
+  const otherPage = await context.newPage();
+  await otherPage.goto("/en/");
+  await otherPage.locator("#cookiePrefs").click();
+  await otherPage.locator("#cookieReject").click();
+  await page.waitForFunction(() => window.mockMetaCalls.some(([action, name]) => action === "consent" && name === "revoke"));
+  await clickTrackedLink(page, "ViewDemo");
+  assert.deepEqual(await metaEvents(page), ["PageView"]);
+});

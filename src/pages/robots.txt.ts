@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
-import { IS_STAGING } from "../config/site";
+import { IS_STAGING, SITE_ORIGIN } from "../config/site";
 
-const SITEMAP_LINE = "Sitemap: https://lunytales.com/sitemap.xml\n";
+const SITEMAP_LINE = `Sitemap: ${SITE_ORIGIN}/sitemap.xml\n`;
 const STAGING_ROBOTS = `User-agent: *\nDisallow: /\n${SITEMAP_LINE}`;
 const PRODUCTION_ROBOTS = `User-agent: *\nAllow: /\n${SITEMAP_LINE}`;
 

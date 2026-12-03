@@ -8,39 +8,15 @@ import { SITE_CONFIG, toHref } from "../config/site";
 const lang = "es" as const;
 const title = "3 Cuentos para Dormir Niños | Luny Tales";
 const description = "Cuentos cortos para dormir que ayudan a los niños a relajarse antes de dormir.";
-const canonical = "https://lunytales.com/3-cuentos-para-dormir";
-const canonicalEn = "https://lunytales.com/en/3-minute-bedtime-stories";
-
-const seoBase = createSeo({
-  page: "home",
-  meta: {
-    title,
-    description,
-    ogTitle: title,
-    ogDescription: description,
-    twitterTitle: title,
-    twitterDescription: description,
-  },
+const seo = createSeo({
+  page: "bedtimeStories",
+  meta: { title, description },
   baseHref: import.meta.env.BASE_URL,
 });
 
-const seo = {
-  ...seoBase,
-  canonical,
-  alternates: [
-    { hreflang: "es", href: canonical },
-    { hreflang: "en", href: canonicalEn },
-    { hreflang: "x-default", href: canonical },
-  ],
-  og: {
-    ...seoBase.og,
-    url: canonical,
-  },
-};
-
 const structuredData = createHomeStructuredData({
   lang,
-  pageUrl: canonical,
+  pageUrl: seo.canonical,
   description,
 });
 const homeHref = toHref(SITE_CONFIG.paths.home);

@@ -1,6 +1,8 @@
 import { IS_STAGING, SITE_CONFIG, SITE_ORIGIN } from "../config/site";
 
-type SeoPage = "home" | "homeEn" | "privacy" | "privacyEn" | "terms" | "termsEn" | "faq" | "faqEn";
+type SeoPage =
+  | "home" | "homeEn" | "privacy" | "privacyEn" | "terms" | "termsEn"
+  | "faq" | "faqEn" | "bedtimeStories" | "bedtimeStoriesEn";
 
 type SeoMetaInput = {
   title: string;
@@ -59,6 +61,8 @@ const PAGE_PATHS: Record<SeoPage, string> = {
   termsEn: SITE_CONFIG.paths.termsEn,
   faq: SITE_CONFIG.paths.faq,
   faqEn: SITE_CONFIG.paths.faqEn,
+  bedtimeStories: SITE_CONFIG.paths.bedtimeStoriesEs,
+  bedtimeStoriesEn: SITE_CONFIG.paths.bedtimeStoriesEn,
 };
 
 const ALTERNATE_PAGE_GROUPS: Record<SeoPage, { es: SeoPage; en: SeoPage }> = {
@@ -70,6 +74,8 @@ const ALTERNATE_PAGE_GROUPS: Record<SeoPage, { es: SeoPage; en: SeoPage }> = {
   termsEn: { es: "terms", en: "termsEn" },
   faq: { es: "faq", en: "faqEn" },
   faqEn: { es: "faq", en: "faqEn" },
+  bedtimeStories: { es: "bedtimeStories", en: "bedtimeStoriesEn" },
+  bedtimeStoriesEn: { es: "bedtimeStories", en: "bedtimeStoriesEn" },
 };
 
 function normalizeBase(baseHref: string): string {

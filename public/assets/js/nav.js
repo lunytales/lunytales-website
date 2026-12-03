@@ -1,4 +1,10 @@
 (() => {
+  const skipLink = document.querySelector(".skip-link");
+  if (skipLink) {
+    const { pathname, search } = window.location;
+    skipLink.href = `${pathname}${search}#main`;
+  }
+
   const nav = document.getElementById("nav");
   const toggler = document.querySelector(".navbar-toggler");
   if (!nav || !toggler) return;

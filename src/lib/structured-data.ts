@@ -134,7 +134,7 @@ type FaqStructuredDataItem = {
 type FaqStructuredDataParams = {
   lang: Language;
   pageUrl: string;
-  items: FaqStructuredDataItem[];
+  items: readonly FaqStructuredDataItem[];
 };
 
 export function createFaqStructuredData(params: FaqStructuredDataParams): JsonLdNode {

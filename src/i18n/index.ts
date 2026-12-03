@@ -4,7 +4,13 @@ import { es } from "./es";
 export const LANGUAGES = ["es", "en"] as const;
 
 export type Language = (typeof LANGUAGES)[number];
-export type HomeStrings = typeof es;
+type DictionaryShape<T> = T extends string
+  ? string
+  : T extends object
+    ? { [Key in keyof T]: DictionaryShape<T[Key]> }
+    : T;
+
+export type HomeStrings = DictionaryShape<typeof es>;
 
 const MAX_PARITY_ERRORS = 25;
 

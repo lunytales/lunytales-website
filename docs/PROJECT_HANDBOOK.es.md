@@ -48,7 +48,7 @@ curl -I https://lunytales.com/assets/img/mascota.webp
 Resultados esperados:
 
 - `https://lunytales.com/` responde `200`.
-- `https://www.lunytales.com/` redirige al dominio apex (`301`/`308`).
+- El contrato previsto para `www` es redirigir al dominio principal y conservar ruta y consulta. El estado público y la configuración pendiente se registran en [LUNY-001A](LUNY-001A.md).
 - Los assets estáticos responden `200`.
 - Los headers reflejan Cloudflare (`server: cloudflare`, `cf-ray`).
 
@@ -102,7 +102,8 @@ Rutas principales:
 Rutas de infraestructura:
 
 - `/robots.txt` desde `src/pages/robots.txt.ts`
-- `/sitemap.xml` desde `src/pages/sitemap.xml.ts` (apunta a `sitemap-index.xml`)
+- `/sitemap.xml` es una copia de `sitemap-index.xml` generada durante el build.
+- `404.html` es la página de error bilingüe de respaldo en Cloudflare Pages.
 - `/lunytales-v2/` redirección legacy hacia `/` gestionada desde `public/_redirects`
 
 Descubrimiento por robots:
@@ -169,13 +170,13 @@ Sitemaps:
 
 - `@astrojs/sitemap` genera `sitemap-index.xml` + `sitemap-0.xml`.
 - `astro.config.mjs` excluye la ruta legacy `/lunytales-v2/` del sitemap generado.
-- `src/pages/sitemap.xml.ts` publica `/sitemap.xml` como entrypoint estable.
+- El build publica el mismo índice en `/sitemap.xml` como punto de entrada estable.
 
 Punto de entrada público del sitemap:
 
 - `https://lunytales.com/sitemap.xml` es el punto de entrada público que consumen los rastreadores.
-- Ese endpoint apunta a `sitemap-index.xml`, que referencia `sitemap-0.xml` generado por `@astrojs/sitemap`.
-- El sitemap generado solo incluye URLs canónicas e indexables.
+- El índice referencia directamente los archivos de URLs generados por `@astrojs/sitemap`.
+- El sitemap incluye las URL canónicas finales del dominio de producción.
 - Las rutas legacy con redirección (por ejemplo `/lunytales-v2/`) se excluyen de forma intencional.
 
 ## 8) Estilos y orden de carga de Bootstrap
@@ -205,8 +206,10 @@ Archivos:
 
 Comportamiento:
 
-- Requiere consentimiento de cookies para activar tracking.
-- Si `SITE_CONFIG.trackingGate` está activo, además requiere `?track=1`.
+- GA4 y Meta requieren consentimiento antes de cargar sus etiquetas y registrar una vista de página.
+- Si `SITE_CONFIG.trackingGate` está activo, los eventos de checkout y demo requieren también `?track=1`. Ambas demos comparten el evento `ViewDemo`.
+- Al retirar el consentimiento se descartan los eventos de Meta pendientes, se revoca el permiso del píxel y se desactiva GA4. El estado se sincroniza entre pestañas del mismo origen.
+- `G-8RCWV9MWFQ` es el identificador temporal de GA4 asignado en `7b638cd` para validación en producción. Dirección de Producto debe confirmar la propiedad definitiva antes de sustituirlo.
 
 ## 10) Pipeline de CI/CD
 
@@ -216,19 +219,11 @@ Workflow:
 
 Pasos:
 
-1. Checkout
-2. `npm ci`
-3. `npm run build`
-4. Verificación de artefactos requeridos
-5. Smoke test contra salida estática en servidor local
-6. Finalización de checks de CI (sin publicación a GitHub Pages)
+1. Checkout y `npm ci`
+2. `npm run check` e instalación de Chromium
+3. Compilación y smoke tests para producción y preview, servidos por Astro Preview
 
-Cobertura actual de smoke tests:
-
-- `/`, `/en/`, `/privacy/`, `/terms/`, `/en/privacy/`, `/en/terms/`
-- `/sitemap.xml`, `/robots.txt`
-- `/styles.css`
-- `/assets/demo/demo.pdf`, `/assets/demo/demo_eng.pdf`
+Las pruebas cubren las diez páginas públicas, los dos PDF, el sitemap, robots, respuestas 404, salto al contenido y consentimiento en Chromium con proveedores simulados. El workflow ejecuta comprobaciones de CI. Cloudflare Pages opera el despliegue.
 
 ## 11) Estrategia de assets
 
@@ -262,7 +257,7 @@ Cobertura actual de smoke tests:
 | Presentación de home/cards SEO | `src/components/HomePage.astro`, `src/components/StoriesCards.astro` |
 | Copy ES/EN | `src/i18n/es.ts`, `src/i18n/en.ts` |
 | Estilo global | `public/styles.css` |
-| Robots/sitemap | `src/pages/robots.txt.ts`, `src/pages/sitemap.xml.ts`, `astro.config.mjs` |
+| Robots/sitemap | `src/pages/robots.txt.ts`, `astro.config.mjs` |
 | Deploy y checks | `.github/workflows/deploy.yml` |
 
 ## 14) Checklist antes de release
