@@ -70,6 +70,13 @@
     /* Keep the original row and its art column in place. */
     inset-block-start: calc(-1 * min(var(--hero-copy-lift), max(0px, var(--hero-padding-start) - .75rem)));
   }
+
+  .hero-luny--home .hero-copy .hero-logo{
+    --hero-logo-nudge: clamp(.75rem, 1.2vw, 1.125rem);
+    width: calc(var(--hero-logo-width) * 1.18);
+    max-width: 112%;
+    margin-inline-start: var(--hero-logo-nudge);
+  }
 }
 
 @media (min-width: 48rem) and (min-height: 30rem) and (orientation: landscape){
@@ -85,11 +92,11 @@
 
   .hero-luny--home .hero-copy .hero-logo{
     --hero-logo-extra-width: clamp(0px, calc((var(--hero-stable-height) - 42rem) * .65), calc(var(--hero-logo-width) * .1));
-    --hero-logo-render-width: min(calc((var(--hero-logo-width) + var(--hero-logo-extra-width)) * .89), 89%);
-    /* Align the lettering while keeping the artwork's edge inside the viewport. */
-    --hero-logo-edge-room: max(0px, calc(50vw - 100% - 1.25rem));
+    --hero-logo-render-width: min(calc((var(--hero-logo-width) + var(--hero-logo-extra-width)) * 1.05), 105%);
+    /* Count the SVG's transparent inset when protecting the rays near the viewport edge. */
+    --hero-logo-edge-room: max(0px, calc(50vw - 100% - 1.75rem + var(--hero-logo-render-width) * .095));
     width: var(--hero-logo-render-width);
-    margin-inline-start: calc(-1 * min(var(--hero-logo-render-width) * .08, var(--hero-logo-edge-room)));
+    margin-inline-start: calc(var(--hero-logo-nudge) - min(var(--hero-logo-render-width) * .173, var(--hero-logo-edge-room)));
   }
 }
 

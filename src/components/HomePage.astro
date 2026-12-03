@@ -29,24 +29,6 @@ const demoPdfPath = lang === "en" ? SITE_CONFIG.paths.demoPdfEn : SITE_CONFIG.pa
 const currentLangHomePath = lang === "en" ? SITE_CONFIG.paths.homeEn : SITE_CONFIG.paths.home;
 const heroPrimaryHref = isSpanish ? SITE_CONFIG.alexaActivationUrlEs : hotmartUrl;
 const heroSecondaryHref = `${toHref(currentLangHomePath)}#${isSpanish ? "como" : "incluye"}`;
-const spanishLogoSrcset = [320, 560, 768, 1120, 1360]
-  .map((width) => `assets/img/cuentos-luna-hero-v2-${width}.webp ${width}w`)
-  .join(", ");
-const desktopLogoMedia = "(orientation: landscape) and (hover: hover) and (pointer: fine)";
-// Account for the container gutters and the hero's height-based logo sizing.
-const spanishLogoSizes = [
-  "(max-width: 575.98px) min(500px, calc(100vw - 24px))",
-  "(max-width: 767.98px) 500px",
-  "(max-width: 991.98px) and (max-height: 479.98px) 500px",
-  "(max-width: 991.98px) clamp(192px, 66svh, 500px)",
-  `(min-width: 62rem) and (max-height: 42rem) and ${desktopLogoMedia} clamp(171px, 58.74svh, 445px)`,
-  `(min-width: 75rem) and ${desktopLogoMedia} clamp(171px, 64.08svh, 490px)`,
-  `(min-width: 62rem) and ${desktopLogoMedia} clamp(171px, 58.74svh, 406px)`,
-  "(max-width: 1199.98px) clamp(192px, 66svh, 456px)",
-  "(max-height: 672px) clamp(192px, 66svh, 500px)",
-  "clamp(192px, 72svh, 550px)",
-  "550px",
-].join(", ");
 const mascotImage = isSpanish
   ? {
       src: "assets/img/mascota-hero-es-512.webp",
@@ -97,8 +79,6 @@ const mascotImage = isSpanish
       <div class:list={["col-lg-6", isSpanish && "hero-copy"]}>
         <img
           src={strings.hero.titleImageSrc}
-          srcset={isSpanish ? spanishLogoSrcset : undefined}
-          sizes={isSpanish ? spanishLogoSizes : undefined}
           alt={strings.hero.logoAlt}
           width={isSpanish ? 560 : 402}
           height={isSpanish ? 280 : 202}
