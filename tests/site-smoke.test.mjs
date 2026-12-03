@@ -177,6 +177,47 @@ test("Spanish hero offers Alexa while the book keeps its checkout and demo", asy
   await page.waitForURL("**/#como");
 });
 
+test("homepage hero fills the viewport below the navigation in both languages", async (t) => {
+  const { page } = await openPage(t);
+  const hero = page.locator("header.hero-luny--home");
+
+  for (const path of ["/", "/en/"]) {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto(path);
+
+    for (const size of [
+      { width: 1440, height: 1000 },
+      { width: 1024, height: 1366 },
+      { width: 768, height: 1366 },
+    ]) {
+      await page.setViewportSize(size);
+      assert.ok(await hero.evaluate((element) => element.getBoundingClientRect().bottom >= innerHeight - 1),
+        `${path} leaves part of the next section visible at ${size.width} × ${size.height}`);
+    }
+
+    const navbar = page.locator(".navbar-luny");
+    const readNavbarHeight = async () => (await navbar.boundingBox()).height;
+    const waitForMeasuredHeight = (height) => page.waitForFunction((expected) => {
+      const homeHero = document.querySelector(".hero-luny--home");
+      const measured = parseFloat(homeHero.style.getPropertyValue("--hero-nav-height"));
+      return Math.abs(measured - expected) < 1;
+    }, height);
+
+    const before = await readNavbarHeight();
+    const toggler = page.locator(".navbar-toggler");
+    const reject = page.locator("#cookieReject");
+    if (await reject.isVisible()) await reject.click();
+    await toggler.press("Enter");
+    await page.locator("#nav.show").waitFor();
+    const open = await readNavbarHeight();
+    assert.ok(open > before);
+    await waitForMeasuredHeight(open);
+    await page.keyboard.press("Escape");
+    await page.locator("#nav").waitFor({ state: "hidden" });
+    await waitForMeasuredHeight(before);
+  }
+});
+
 async function clickTrackedLink(page, eventName) {
   const link = page.locator(`[data-meta-event="${eventName}"]`).first();
   await link.evaluate((element) => {

@@ -1374,6 +1374,51 @@ button:focus-visible{
   }
 }
 
+/* Homepage hero */
+@media (min-width: 48rem) and (min-height: 30rem), (min-width: 62rem){
+  .hero-luny--home{
+    --hero-stable-height: 100vh;
+    --hero-nav-rest-height: 3.75rem;
+    --hero-padding-start-limit: 3.5rem;
+    --hero-padding-end-limit: 4rem;
+    --hero-padding-start: clamp(1.75rem, calc(var(--hero-stable-height) * .068), var(--hero-padding-start-limit));
+    --hero-padding-end: clamp(2rem, calc(var(--hero-stable-height) * .076), var(--hero-padding-end-limit));
+    /* Browser bars and the menu can change the minimum without rescaling the artwork. */
+    --hero-art-height: max(12rem, calc(var(--hero-stable-height) - var(--hero-nav-rest-height) - var(--hero-padding-start) - var(--hero-padding-end)));
+    display: grid;
+    align-items: center;
+    min-block-size: max(0px, calc(100vh - var(--hero-nav-height, var(--hero-nav-rest-height))));
+    min-block-size: max(0px, calc(100dvh - var(--hero-nav-height, var(--hero-nav-rest-height))));
+    padding-block: var(--hero-padding-start) var(--hero-padding-end);
+  }
+
+  .hero-luny--home .hero-logo{
+    width: clamp(12rem, calc(var(--hero-stable-height) * .66), 31.25rem);
+  }
+
+  .hero-luny--home .hero-mascota{
+    width: min(100%, calc(var(--hero-art-height) * var(--hero-mascot-ratio, 1)));
+  }
+
+  .hero-luny--home .hero-mascota--es{
+    --hero-mascot-ratio: calc(1022 / 1168);
+  }
+
+  @supports (height: 100svh){
+    .hero-luny--home{
+      --hero-stable-height: 100svh;
+    }
+  }
+}
+
+@media (min-width: 62rem){
+  .hero-luny--home{
+    --hero-nav-rest-height: 3.5rem;
+    --hero-padding-start-limit: 4.25rem;
+    --hero-padding-end-limit: 4.75rem;
+  }
+}
+
 /* Cookie banner - Phase A (minimal, clean, responsive, accessible) */
 .cookie-banner{
   position: fixed;
