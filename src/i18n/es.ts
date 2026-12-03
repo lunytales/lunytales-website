@@ -7,8 +7,8 @@ export const alexaHeroPromptEs = {
 };
 
 export const heroAtmosphereEs = {
-  pause: "Pausar el cielo",
-  resume: "Reanudar el cielo",
+  pause: "Pausar animación",
+  resume: "Reanudar animación",
 };
 
 export const es = {

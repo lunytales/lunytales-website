@@ -199,7 +199,7 @@ test("Spanish hero offers an independent pause control for ambient motion", asyn
   const toggle = page.locator("[data-hero-ambient-toggle]");
   assert.equal(await sky.count(), 1);
   await toggle.waitFor({ state: "visible" });
-  assert.equal(await toggle.innerText(), "Pausar el cielo");
+  assert.equal(await toggle.innerText(), "Pausar animación");
   for (const [kind, count] of [["star", 7], ["dust", 24], ["haze", 5], ["shooting", 1]]) {
     assert.equal(await sky.locator(`[data-ambient-kind="${kind}"]:visible`).count(), count, kind);
   }
@@ -210,10 +210,13 @@ test("Spanish hero offers an independent pause control for ambient motion", asyn
     return brightSides.size === 2;
   }, null, { timeout: 3000 });
 
+  await page.locator("[data-hero-actions] a").last().focus();
+  await page.keyboard.press("Tab");
+  assert.equal(await toggle.evaluate((button) => button === document.activeElement), true);
+  await page.keyboard.press("Enter");
+  assert.equal(await toggle.innerText(), "Reanudar animación");
   await toggle.press("Enter");
-  assert.equal(await toggle.innerText(), "Reanudar el cielo");
-  await toggle.press("Enter");
-  assert.equal(await toggle.innerText(), "Pausar el cielo");
+  assert.equal(await toggle.innerText(), "Pausar animación");
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await toggle.waitFor({ state: "hidden" });

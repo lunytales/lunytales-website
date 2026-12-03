@@ -1,11 +1,4 @@
 ---
-interface Props {
-  pause: string;
-  resume: string;
-}
-
-const { pause, resume } = Astro.props;
-
 type Tier = "base" | "tablet" | "desktop";
 type Position = readonly [x: number, y: number, radius: number, tier: Tier, stackedX: number, stackedY: number];
 
@@ -101,11 +94,3 @@ function starPath(r: number) {
     style={placement([478, 100, 15, "desktop", 74, 32])}
   ></span>
 </div>
-
-<button class="hero-sky-toggle" type="button" data-hero-ambient-toggle data-resume={resume} hidden>
-  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
-    <path class="hero-sky-toggle__pause" d="M5 3v10m6-10v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-    <path class="hero-sky-toggle__play" d="m5 3 8 5-8 5z" fill="currentColor"/>
-  </svg>
-  <span data-hero-ambient-label>{pause}</span>
-</button>

@@ -103,33 +103,32 @@
 .hero-sky-toggle{
   position: absolute;
   z-index: 2;
-  inset-block-start: .375rem;
+  inset-block-end: .5rem;
   inset-inline-end: clamp(.75rem, 3vw, 2.25rem);
   display: inline-flex;
   align-items: center;
-  gap: .4rem;
+  justify-content: center;
   min-height: 44px;
   padding: .35rem .65rem;
   color: #fdf6ff;
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: .6rem;
+  border: 0;
   font: inherit;
   font-size: .82rem;
+  /* Keep the label readable over brighter stars without a button background. */
+  text-shadow: 0 0 1px #23176b, 0 .75px #23176b, 0 -.75px #23176b, .75px 0 #23176b, -.75px 0 #23176b;
 }
 
-.hero-sky-toggle:hover,
+.hero-sky-toggle:hover{
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
 .hero-sky-toggle:focus-visible{
-  border-color: rgba(233,219,255,.45);
-  background: rgba(41,30,105,.8);
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
-.hero-sky-toggle[hidden],
-.hero-sky-toggle__play,
-.hero-sky-toggle[data-paused] .hero-sky-toggle__pause{
+.hero-sky-toggle[hidden]{
   display: none;
-}
-
-.hero-sky-toggle[data-paused] .hero-sky-toggle__play{
-  display: block;
 }

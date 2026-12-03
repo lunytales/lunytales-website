@@ -32,12 +32,16 @@ const heroSecondaryHref = `${toHref(currentLangHomePath)}#${isSpanish ? "como" :
 const spanishLogoSrcset = [320, 560, 768, 1120, 1600]
   .map((width) => `assets/img/cuentos-luna-hero-${width}.webp ${width}w`)
   .join(", ");
+const desktopLogoMedia = "(orientation: landscape) and (hover: hover) and (pointer: fine)";
 // Account for the container gutters and the hero's height-based logo sizing.
 const spanishLogoSizes = [
   "(max-width: 575.98px) min(500px, calc(100vw - 24px))",
   "(max-width: 767.98px) 500px",
   "(max-width: 991.98px) and (max-height: 479.98px) 500px",
   "(max-width: 991.98px) clamp(192px, 66svh, 500px)",
+  `(min-width: 62rem) and (max-height: 42rem) and ${desktopLogoMedia} clamp(175px, 60.06svh, 455px)`,
+  `(min-width: 75rem) and ${desktopLogoMedia} clamp(175px, 65.52svh, 501px)`,
+  `(min-width: 62rem) and ${desktopLogoMedia} clamp(175px, 60.06svh, 415px)`,
   "(max-width: 1199.98px) clamp(192px, 66svh, 456px)",
   "(max-height: 672px) clamp(192px, 66svh, 500px)",
   "clamp(192px, 72svh, 550px)",
@@ -87,7 +91,7 @@ const mascotImage = isSpanish
       })();
     </script>
   )}
-  {isSpanish && <HeroAtmosphere {...heroAtmosphereEs} />}
+  {isSpanish && <HeroAtmosphere />}
   <div class="container">
     <div class="row align-items-center g-4">
       <div class:list={["col-lg-6", isSpanish && "hero-copy"]}>
@@ -98,7 +102,7 @@ const mascotImage = isSpanish
           alt={strings.hero.logoAlt}
           width={isSpanish ? 560 : 402}
           height={isSpanish ? 280 : 202}
-          class="hero-logo mb-4"
+          class:list={["hero-logo", !isSpanish && "mb-4"]}
           loading="eager"
           decoding="async"
           fetchpriority={isSpanish ? "high" : "low"}
@@ -141,7 +145,11 @@ const mascotImage = isSpanish
         >
       </div>
     </div>
-  </div>
+  </div>{isSpanish && (
+    <button class="hero-sky-toggle" type="button" data-hero-ambient-toggle data-resume={heroAtmosphereEs.resume} hidden>
+      <span data-hero-ambient-label>{heroAtmosphereEs.pause}</span>
+    </button>
+  )}
 </header>
 
 <section class="py-5 bg-white border-top" id="incluye">

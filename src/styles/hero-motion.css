@@ -52,6 +52,17 @@
   pointer-events: none;
 }
 
+.hero-copy .hero-logo{
+  display: block;
+  margin-block-end: .75rem;
+}
+
+@media (width < 48rem){
+  .hero-copy .hero-logo{
+    margin-inline: auto;
+  }
+}
+
 @media (min-width: 48rem) and (min-height: 30rem), (min-width: 62rem){
   .hero-copy{
     --hero-copy-lift: clamp(.5rem, calc(var(--hero-stable-height) * .012), 1rem);
@@ -72,8 +83,13 @@
     --hero-copy-lift: clamp(2.1875rem, calc(var(--hero-stable-height) * .045), 3.125rem);
   }
 
-  .hero-copy .hero-logo{
+  .hero-luny--home .hero-copy .hero-logo{
     --hero-logo-extra-width: clamp(0px, calc((var(--hero-stable-height) - 42rem) * .65), calc(var(--hero-logo-width) * .1));
+    --hero-logo-render-width: min(calc((var(--hero-logo-width) + var(--hero-logo-extra-width)) * .91), 91%);
+    /* The column occupies half the container. Keep the lateral halo inside the viewport. */
+    --hero-logo-edge-room: max(0px, calc(50vw - 100% - 1.25rem));
+    width: var(--hero-logo-render-width);
+    margin-inline-start: calc(-1 * min(var(--hero-logo-render-width) * .108, var(--hero-logo-edge-room)));
   }
 }
 
