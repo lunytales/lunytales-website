@@ -1,30 +1,9 @@
-(function(){
-  function bindTracking(selector, handler, flagName) {
-    var links = document.querySelectorAll(selector);
-    if (!links.length) return;
-    links.forEach(function(link){
-      if (link.dataset[flagName] === 'true') return;
-      link.dataset[flagName] = 'true';
-
-      link.addEventListener('click', function(e){
-        try { handler(); } catch (err) {}
-      });
+(() => {
+  for (const link of document.querySelectorAll("a[data-meta-event]")) {
+    link.addEventListener("click", () => {
+      const eventName = link.dataset.metaEvent;
+      const action = eventName === "ViewDemo" ? "trackCustom" : "track";
+      window.__lunyTrackCommerceEvent(action, eventName);
     });
   }
-
-  bindTracking(
-    'a[href*="hotmart.com"]',
-    function(){
-      if (window.fbq) window.fbq('track','InitiateCheckout');
-    },
-    'fbqCheckoutBound'
-  );
-
-  bindTracking(
-    'a[href*="demo.pdf"]',
-    function(){
-      if (window.fbq) window.fbq('trackCustom','ViewDemo');
-    },
-    'fbqDemoBound'
-  );
 })();

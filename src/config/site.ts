@@ -19,6 +19,7 @@ export const SITE_CONFIG = {
   origin: "https://lunytales.com",
   hotmartUrlEs: "https://pay.hotmart.com/H100949723W?off=94i6su53",
   hotmartUrlEn: "https://pay.hotmart.com/K104828315K",
+  // Temporary production validation property. See the analytics section of the handbook.
   gaMeasurementId: "G-8RCWV9MWFQ",
   paths: {
     home: "",
@@ -35,7 +36,7 @@ export const SITE_CONFIG = {
     demoPdfEn: "assets/demo/demo_eng.pdf",
     ogImage: "assets/img/og-lunytales.jpg",
   },
-  trackingGate: true,
+  trackingGate: true, // Require ?track=1 for checkout and demo events.
 } as const;
 
 export const SITE_ORIGIN = SITE_CONFIG.origin;
