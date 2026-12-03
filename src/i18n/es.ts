@@ -6,6 +6,8 @@ export const alexaHeroPromptEs = {
   command: alexaCommand,
 };
 
+export const heroMobileSubtitleEs = "Historias originales y música relajante para dormir. Disfruta de Cuentos Luna gratis en Amazon Alexa.";
+
 export const heroAtmosphereEs = {
   pause: "Pausar animación",
   resume: "Reanudar animación",

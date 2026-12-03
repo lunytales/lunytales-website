@@ -1,9 +1,10 @@
 ---
 import { SITE_CONFIG, toHref } from "../config/site";
 import { getStrings, type Language } from "../i18n";
-import { alexaHeroPromptEs, heroAtmosphereEs } from "../i18n/es";
+import { alexaHeroPromptEs, heroAtmosphereEs, heroMobileSubtitleEs } from "../i18n/es";
 import HeroAtmosphere from "./HeroAtmosphere.astro";
 import HeroDialogue from "./HeroDialogue.astro";
+import HeroLayout from "./HeroLayout.astro";
 import StoriesCards from "./StoriesCards.astro";
 
 interface Props {
@@ -35,7 +36,7 @@ const mascotImage = isSpanish
       srcset: [352, 512, 768, 1022]
         .map((width) => `assets/img/mascota-hero-es-${width}.webp ${width}w`)
         .join(", "),
-      sizes: "(max-width: 575.98px) calc(92vw - 22px), (max-width: 991.98px) 420px, (max-width: 1199.98px) 456px, 500px",
+      sizes: "(width < 48rem) min(66vw, clamp(160px, 31svh, 272px)), (width < 56rem) and ((pointer: fine) or (min-aspect-ratio: 4/5)) min(66vw, clamp(160px, 31svh, 272px)), (width < 62rem) and (height < 30rem) min(66vw, clamp(160px, 31svh, 272px)), (max-width: 991.98px) 420px, (max-width: 1199.98px) 456px, 500px",
       width: 1022,
       height: 1168,
     }
@@ -47,7 +48,7 @@ const mascotImage = isSpanish
       height: 1024,
     };
 ---
-<header class="hero-luny hero-luny--grad hero-luny--home" data-hero-motion={isSpanish ? "" : undefined}>
+<header class:list={["hero-luny hero-luny--grad hero-luny--home", isSpanish && "hero-luny--es"]} data-hero-motion={isSpanish ? "" : undefined}>
   {isSpanish && (
     <script is:inline>
       (() => {
@@ -75,22 +76,25 @@ const mascotImage = isSpanish
   )}
   {isSpanish && <HeroAtmosphere />}
   <div class="container">
-    <div class="row align-items-center g-4">
-      <div class:list={["col-lg-6", isSpanish && "hero-copy"]}>
-        <img
-          src={strings.hero.titleImageSrc}
-          alt={strings.hero.logoAlt}
-          width={isSpanish ? 560 : 402}
-          height={isSpanish ? 280 : 202}
-          class:list={["hero-logo", !isSpanish && "mb-4"]}
-          loading="eager"
-          decoding="async"
-          fetchpriority={isSpanish ? "high" : "low"}
-        >
+    <HeroLayout mobileComposition={isSpanish}>
+      <img
+        slot="logo"
+        src={strings.hero.titleImageSrc}
+        alt={strings.hero.logoAlt}
+        width={isSpanish ? 560 : 402}
+        height={isSpanish ? 280 : 202}
+        class:list={["hero-logo", !isSpanish && "mb-4"]}
+        loading="eager"
+        decoding="async"
+        fetchpriority={isSpanish ? "high" : "low"}
+      >
 
+      <Fragment slot="copy">
         <h1 class="hero-title mb-3">{strings.hero.title}</h1>
 
-        <p class="hero-subtitle mb-4">{strings.hero.subtitle}</p>
+        <p class="hero-subtitle mb-4">{isSpanish ? (
+          <><span class="hero-subtitle-full">{strings.hero.subtitle}</span><span class="hero-subtitle-mobile">{heroMobileSubtitleEs}</span></>
+        ) : strings.hero.subtitle}</p>
 
         <div class="d-flex flex-wrap gap-3" id={isSpanish ? undefined : "comprar"} data-hero-actions={isSpanish ? "" : undefined}>
           <a
@@ -107,9 +111,9 @@ const mascotImage = isSpanish
             {strings.hero.includeCta}
           </a>
         </div>
-      </div>
+      </Fragment>
 
-      <div class:list={["col-lg-6 text-center", isSpanish ? "hero-dialogue-scene" : "text-lg-end"]}>
+      <div slot="scene" class:list={["col-lg-6 text-center", isSpanish ? "hero-dialogue-scene" : "text-lg-end"]}>
         {isSpanish && <HeroDialogue {...alexaHeroPromptEs} />}
         <img
           src={mascotImage.src}
@@ -124,7 +128,7 @@ const mascotImage = isSpanish
           fetchpriority="high"
         >
       </div>
-    </div>
+    </HeroLayout>
   </div>{isSpanish && (
     <button class="hero-sky-toggle" type="button" data-hero-ambient-toggle data-resume={heroAtmosphereEs.resume} hidden>
       <span data-hero-ambient-label>{heroAtmosphereEs.pause}</span>

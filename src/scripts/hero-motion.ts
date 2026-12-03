@@ -1,6 +1,6 @@
 import gsap from "gsap";
 
-function addActionEntrance(timeline: gsap.core.Timeline, actions: HTMLElement) {
+function addActionEntrance(timeline: gsap.core.Timeline, actions: HTMLElement, compact: boolean) {
   const canHover = matchMedia("(any-hover: hover)").matches;
   const pressed = new Set<number>();
   const interacting = () => pressed.size > 0 || actions.matches(":focus-within, :active")
@@ -10,22 +10,28 @@ function addActionEntrance(timeline: gsap.core.Timeline, actions: HTMLElement) {
 
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
-  const offset = { y: 6, opacity: 0 };
+  const targets = compact ? Array.from(actions.querySelectorAll<HTMLElement>("a")) : [actions];
+  const offsets = targets.map(() => ({ y: 6, opacity: 0 }));
   let held = false;
   const draw = () => {
-    actions.style.translate = `0 ${offset.y}px`;
-    actions.style.opacity = String(offset.opacity);
+    targets.forEach((target, index) => {
+      const offset = offsets[index];
+      target.style.translate = `0 ${offset.y}px`;
+      target.style.opacity = String(offset.opacity);
+    });
   };
   const clear = () => {
-    actions.style.removeProperty("translate");
-    actions.style.removeProperty("opacity");
+    for (const target of targets) {
+      target.style.removeProperty("translate");
+      target.style.removeProperty("opacity");
+    }
     listeners.abort();
   };
   const hold = () => {
     // Keep the hit targets under the pointer or focus until the interaction leaves.
     held = true;
-    timeline.killTweensOf(offset);
-    actions.style.opacity = "1";
+    timeline.killTweensOf(offsets);
+    for (const target of targets) target.style.opacity = "1";
   };
   const release = () => {
     queueMicrotask(() => {
@@ -49,7 +55,10 @@ function addActionEntrance(timeline: gsap.core.Timeline, actions: HTMLElement) {
   window.addEventListener("pagehide", clear, options);
 
   draw();
-  timeline.to(offset, { y: 0, opacity: 1, duration: 0.42, ease: "power2.out", onUpdate: draw }, 1.28);
+  const actionsStart = compact ? 1.08 : 1.28;
+  offsets.forEach((offset, index) => {
+    timeline.to(offset, { y: 0, opacity: 1, duration: .42, ease: "power2.out", onUpdate: draw }, actionsStart + index * .14);
+  });
 
   return () => {
     if (!held || !interacting() || matchMedia("(prefers-reduced-motion: reduce)").matches) clear();
@@ -96,6 +105,9 @@ export function playHeroIntro(hero: HTMLElement): void {
   const start = () => {
     if (hero.dataset.heroMotion !== "pending") return;
 
+    const compact = getComputedStyle(hero).getPropertyValue("--hero-intro-mobile").trim() === "1";
+    const headingStart = compact ? .52 : .63;
+    const descriptionStart = compact ? .8 : .96;
     // Keep the first-paint state until each reveal starts.
     const transforms = entrance.map((target) => getComputedStyle(target).transform);
     gsap.set(entrance, { transform: (index) => transforms[index], opacity: 0 });
@@ -113,12 +125,12 @@ export function playHeroIntro(hero: HTMLElement): void {
       .to(dialogue, { scaleX: 1, scaleY: 1, duration: 0.25, ease: "sine.inOut" }, 0.47)
       .to(lead, { y: 0, opacity: 1, duration: 0.28 }, 0.27)
       .to(command, { y: 0, opacity: 1, duration: 0.4 }, 0.47)
-      .to(heading, { y: 0, duration: 0.68 }, 0.63)
-      .to(heading, { opacity: 1, duration: 0.31, ease: "power2.out" }, 0.63)
-      .to(description, { y: 0, duration: 0.57 }, 0.96)
-      .to(description, { opacity: 1, duration: 0.35, ease: "sine.inOut" }, 0.98);
+      .to(heading, { y: 0, duration: 0.68 }, headingStart)
+      .to(heading, { opacity: 1, duration: 0.31, ease: "power2.out" }, headingStart)
+      .to(description, { y: 0, duration: 0.57 }, descriptionStart)
+      .to(description, { opacity: 1, duration: 0.35, ease: "sine.inOut" }, descriptionStart + .02);
 
-    releaseActions = addActionEntrance(timeline, actions);
+    releaseActions = addActionEntrance(timeline, actions, compact);
     hero.dataset.heroMotion = "running";
     window.addEventListener("pagehide", finish, { once: true });
 

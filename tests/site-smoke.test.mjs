@@ -227,6 +227,37 @@ test("Spanish hero offers an independent pause control for ambient motion", asyn
   assert.equal(await page.locator("[data-hero-ambient]").count(), 0);
 });
 
+test("compact Spanish hero keeps its scene, copy and actions in reading order", async (t) => {
+  const { page } = await openPage(t);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const hero = page.locator(".hero-luny--home");
+  const shortCopy = "Historias originales y música relajante para dormir. Disfruta de Cuentos Luna gratis en Amazon Alexa.";
+
+  for (const width of [390, 706, 783]) {
+    await page.setViewportSize({ width, height: 844 });
+    const order = await hero.evaluate((node) => {
+      const parts = [".hero-logo", ".hero-dialogue-scene", ".hero-title", ".hero-subtitle", "[data-hero-actions]"];
+      const items = parts.map((part) => node.querySelector(part));
+      const readingOrder = items.every((item, index) => !index || Boolean(items[index - 1].compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING));
+      const visualOrder = items.every((item, index) => !index || items[index - 1].getBoundingClientRect().top < item.getBoundingClientRect().top);
+      return { readingOrder, visualOrder };
+    });
+    assert.deepEqual(order, { readingOrder: true, visualOrder: true });
+    assert.equal(await hero.locator("h1").count(), 1);
+    assert.equal(await hero.locator(".hero-subtitle").innerText(), shortCopy);
+  }
+
+  await page.setViewportSize({ width: 965, height: 863 });
+  assert.match(await hero.locator(".hero-subtitle").innerText(), /Historias originales y melodías relajantes/);
+  const sideBySide = await hero.evaluate((node) => {
+    const scene = node.querySelector(".hero-dialogue-scene").getBoundingClientRect();
+    const heading = node.querySelector(".hero-title").getBoundingClientRect();
+    return scene.left >= heading.right && scene.top < heading.bottom;
+  });
+  assert.equal(sideBySide, true);
+});
+
 test("homepage hero fills the viewport below the navigation in both languages", async (t) => {
   const { page } = await openPage(t);
   const hero = page.locator("header.hero-luny--home");

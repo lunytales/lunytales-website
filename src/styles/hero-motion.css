@@ -57,6 +57,41 @@
   margin-block-end: .875rem;
 }
 
+.hero-layout{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-block-start: 0;
+}
+
+.hero-layout > .hero-copy{
+  display: contents;
+}
+
+.hero-logo-slot,
+.hero-body,
+.hero-layout .hero-dialogue-scene{
+  min-width: 0;
+  padding-inline: calc(var(--bs-gutter-x) * .5);
+}
+
+.hero-logo-slot,
+.hero-body{
+  display: flow-root;
+  position: relative;
+  inset-block-start: var(--hero-copy-offset, 0px);
+}
+
+.hero-logo-slot{ grid-row: 1; }
+.hero-body{ grid-row: 2; }
+
+.hero-layout .hero-dialogue-scene{
+  grid-row: 3;
+  width: 100%;
+  margin-block-start: var(--bs-gutter-y);
+}
+
+.hero-subtitle-mobile{ display: none; }
+
 @media (width < 48rem){
   .hero-copy .hero-logo{
     margin-inline: auto;
@@ -66,9 +101,8 @@
 @media (min-width: 48rem) and (min-height: 30rem), (min-width: 62rem){
   .hero-copy{
     --hero-copy-lift: clamp(.5rem, calc(var(--hero-stable-height) * .012), 1rem);
-    position: relative;
     /* Keep the original row and its art column in place. */
-    inset-block-start: calc(-1 * min(var(--hero-copy-lift), max(0px, var(--hero-padding-start) - .75rem)));
+    --hero-copy-offset: calc(-1 * min(var(--hero-copy-lift), max(0px, var(--hero-padding-start) - .75rem)));
   }
 
   .hero-luny--home .hero-copy .hero-logo{
@@ -85,7 +119,8 @@
   }
 }
 
-@media (min-width: 62rem) and (orientation: landscape) and (hover: hover) and (pointer: fine){
+@media (min-width: 62rem) and (orientation: landscape) and (hover: hover) and (pointer: fine),
+  (56rem <= width < 62rem) and (height >= 30rem) and ((pointer: fine) or (min-aspect-ratio: 4/5)){
   .hero-copy{
     --hero-copy-lift: clamp(2.1875rem, calc(var(--hero-stable-height) * .045), 3.125rem);
   }
@@ -100,7 +135,26 @@
   }
 }
 
-@media (min-width: 62rem){
+@media (56rem <= width < 62rem) and (height >= 30rem) and ((pointer: fine) or (min-aspect-ratio: 4/5)){
+  .hero-luny--es > .container{
+    max-width: min(56rem, calc(100% - 3rem));
+  }
+}
+
+@media (min-width: 62rem), (56rem <= width < 62rem) and (height >= 30rem) and ((pointer: fine) or (min-aspect-ratio: 4/5)){
+  .hero-layout{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1fr auto auto 1fr;
+  }
+
+  .hero-logo-slot{ grid-area: 2 / 1; }
+  .hero-body{ grid-area: 3 / 1; }
+
+  .hero-layout .hero-dialogue-scene{
+    grid-area: 1 / 2 / -1;
+    margin-block-start: 0;
+  }
+
   .hero-dialogue{
     align-self: flex-start;
     margin-inline-start: clamp(.4rem, 1.1vw, 1.15rem);
