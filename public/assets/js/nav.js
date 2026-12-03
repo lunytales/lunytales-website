@@ -8,6 +8,17 @@
   const nav = document.getElementById("nav");
   const toggler = document.querySelector(".navbar-toggler");
   if (!nav || !toggler) return;
+
+  const hero = document.querySelector(".hero-luny--home");
+  const navbar = nav.closest("nav");
+  if (hero && navbar && "ResizeObserver" in window) {
+    const updateNavbarHeight = () => {
+      hero.style.setProperty("--hero-nav-height", `${navbar.getBoundingClientRect().height}px`);
+    };
+    updateNavbarHeight();
+    new ResizeObserver(updateNavbarHeight).observe(navbar, { box: "border-box" });
+  }
+
   const docLang = (document.documentElement.getAttribute("lang") || "es").toLowerCase();
   const labels = docLang.startsWith("en")
     ? { open: "Open menu", close: "Close menu" }

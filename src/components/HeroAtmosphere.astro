@@ -1,0 +1,96 @@
+---
+type Tier = "base" | "tablet" | "desktop";
+type Position = readonly [x: number, y: number, radius: number, tier: Tier, stackedX: number, stackedY: number];
+
+const stars: readonly Position[] = [
+  [115, 82, 6, "base", 12, 59],
+  [245, 40, 8, "tablet", 72, 54],
+  [357, 121, 11, "base", 20, 76],
+  [494, 62, 7, "base", 90, 65],
+  [584, 167, 9, "desktop", 89, 70],
+  [430, 252, 6, "desktop", 74, 76],
+  [610, 264, 5, "base", 92, 88],
+];
+
+// The reference specifies the size range and the current, without individual dust positions.
+const dust: readonly Position[] = [
+  [52, 268, 0.7, "base", 14, 86],
+  [64, 249, 1.2, "tablet", 8, 80],
+  [72, 259, 0.45, "desktop", 13, 88],
+  [93, 250, 0.9, "base", 10, 82],
+  [137, 262, 0.58, "desktop", 19, 87],
+  [157, 244, 1.04, "tablet", 17, 79],
+  [167, 254, 0.4, "desktop", 10, 74],
+  [189, 240, 0.74, "desktop", 11, 86],
+  [260, 226, 1.25, "base", 7, 77],
+  [292, 223, 0.8, "desktop", 13, 73],
+  [297, 201, 0.53, "tablet", 16, 82],
+  [311, 215, 1.15, "base", 19, 72],
+  [329, 202, 0.6, "desktop", 22, 72],
+  [341, 181, 0.87, "base", 85, 84],
+  [354, 172, 1.18, "desktop", 83, 84],
+  [366, 184, 0.46, "desktop", 88, 80],
+  [392, 148, 0.72, "tablet", 83, 77],
+  [410, 153, 0.94, "base", 89, 78],
+  [449, 136, 0.52, "desktop", 84, 80],
+  [492, 110, 1.22, "desktop", 86, 74],
+  [529, 110, 0.7, "tablet", 88, 70],
+  [565, 90, 0.92, "base", 86, 69],
+  [582, 82, 0.47, "desktop", 84, 69],
+  [607, 73, 1.08, "base", 90, 72],
+];
+
+const haze: readonly Position[] = [
+  [102, 225, 5, "base", 12, 62],
+  [290, 220, 8, "desktop", 6, 88],
+  [520, 185, 6, "base", 89, 86],
+  [613, 105, 4, "tablet", 87, 74],
+  [382, 290, 9, "desktop", 81, 89],
+];
+
+// The backdrop already carries a star field. These points fill its quieter areas on desktop.
+const staticPoints = [
+  [28, 47, 0.7, 0.36], [66, 32, 0.45, 0.28], [131, 49, 0.55, 0.33],
+  [272, 66, 0.65, 0.32], [316, 89, 0.55, 0.46], [342, 44, 0.4, 0.34],
+  [397, 61, 0.75, 0.37], [543, 42, 0.55, 0.44], [619, 224, 0.65, 0.33],
+  [32, 237, 0.62, 0.42], [179, 271, 0.56, 0.34], [258, 271, 0.75, 0.38],
+] as const;
+
+function placement([x, y, radius, , stackedX, stackedY]: Position, diameter = radius * 2) {
+  return `--sky-x:${(x / 6.5).toFixed(3)}%;--sky-y:${(y / 3.1).toFixed(3)}%;--sky-stacked-x:${stackedX}%;--sky-stacked-y:${stackedY}%;--sky-size:${diameter}`;
+}
+
+function starPath(r: number) {
+  return `M 0 ${-r} Q 1.5 -1.5 ${r} 0 Q 1.5 1.5 0 ${r} Q -1.5 1.5 ${-r} 0 Q -1.5 -1.5 0 ${-r} Z`;
+}
+---
+<div class="hero-sky" data-hero-ambient aria-hidden="true">
+  <svg class="hero-sky__points" data-ambient-tier="desktop" viewBox="0 0 650 310" preserveAspectRatio="none" focusable="false">
+    {staticPoints.map(([x, y, radius, opacity]) => <circle cx={x} cy={y} r={radius} opacity={opacity} />)}
+  </svg>
+  {stars.map((point) => {
+    const radius = point[2];
+    return (
+      <span class="hero-sky__object" data-ambient-kind="star" data-ambient-tier={point[3]} style={placement(point)}>
+        <svg viewBox={`${-radius} ${-radius} ${radius * 2} ${radius * 2}`} focusable="false">
+          <path d={starPath(radius)} />
+        </svg>
+      </span>
+    );
+  })}
+  {dust.map((point) => (
+    <span class="hero-sky__object" data-ambient-kind="dust" data-ambient-tier={point[3]} style={placement(point)}></span>
+  ))}
+  {haze.map((point) => {
+    const radius = point[2];
+    // Reserve three standard deviations beyond the edge of the bokeh disk.
+    const style = `${placement(point, (radius + 6.3) * 2)};--sky-core:${radius}`;
+    return <span class="hero-sky__object" data-ambient-kind="haze" data-ambient-tier={point[3]} style={style}></span>;
+  })}
+  <span
+    class="hero-sky__object hero-sky__shooting"
+    data-ambient-kind="shooting"
+    data-ambient-tier="desktop"
+    style={placement([478, 100, 15, "desktop", 74, 32])}
+  ></span>
+</div>

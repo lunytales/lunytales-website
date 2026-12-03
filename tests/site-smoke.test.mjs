@@ -143,6 +143,198 @@ test("keyboard skip preserves the route, query and main focus", async (t) => {
   }
 });
 
+test("both homepages distinguish Alexa availability and retain localized book links", async (t) => {
+  const { page } = await openPage(t);
+  await page.goto("/");
+  const hero = page.locator("header.hero-luny");
+  const activation = hero.getByRole("link", {
+    name: "Abrir gratis en Alexa la skill Cuentos Luna (se abre en una nueva pestaña)",
+    exact: true,
+  });
+  assert.equal((await activation.textContent()).trim(), "Abrir gratis en Alexa");
+  assert.equal(
+    await activation.getAttribute("href"),
+    "https://alexa-skills.amazon.com/apis/custom/skills/amzn1.ask.skill.bb928d37-e806-4c26-be97-c247491e9a26/launch",
+  );
+  assert.equal(await activation.getAttribute("target"), "_blank");
+  assert.equal(await activation.getAttribute("rel"), "noopener noreferrer");
+  assert.equal(await activation.getAttribute("data-meta-event"), null);
+  const dialogue = hero.locator(".hero-dialogue");
+  assert.equal(await dialogue.getByText("Solo di...", { exact: true }).count(), 1);
+  assert.equal(await dialogue.getByText("Alexa, abre cuentos luna", { exact: true }).count(), 1);
+  assert.equal(await hero.getByText(/Solo di:/).count(), 0);
+  assert.equal(await hero.locator("[data-hero-actions] a").count(), 2);
+  const spanishLogo = hero.getByRole("img", { name: "Cuentos Luna", exact: true });
+  assert.match(await spanishLogo.getAttribute("src"), /cuentos-luna-hero\.svg$/);
+  assert.equal(await spanishLogo.getAttribute("srcset"), null);
+  assert.equal(await spanishLogo.getAttribute("loading"), "eager");
+  const mascot = hero.locator(".hero-mascota");
+  assert.match(await mascot.getAttribute("src"), /mascota-hero-es-\d+\.webp$/);
+  assert.equal(await mascot.getAttribute("loading"), "eager");
+  assert.equal(await mascot.getAttribute("fetchpriority"), "high");
+  assert.equal(await page.locator("#como .how-pill__desc").first().textContent(),
+    "Solo di «Alexa, abre cuentos luna» en tu dispositivo y Luny te dará la bienvenida.");
+
+  const checkout = page.locator('#a-dormir-3-cuentos #comprar a[data-meta-event="InitiateCheckout"]');
+  assert.equal(new URL(await checkout.getAttribute("href")).hostname, "pay.hotmart.com");
+  const demo = page.locator('#a-dormir-3-cuentos a[data-meta-event="ViewDemo"]');
+  assert.equal(await demo.getAttribute("href"), "assets/demo/demo.pdf");
+
+  await page.locator("#cookieReject").click();
+  await hero.getByRole("link", { name: "Cómo funciona", exact: true }).click();
+  await page.waitForURL("**/#como");
+
+  await page.goto("/en/");
+  const englishLogo = hero.getByRole("img", { name: "Luna Stories", exact: true });
+  assert.equal(await englishLogo.getAttribute("src"), "assets/img/luna-stories-hero.svg");
+  assert.equal(await englishLogo.evaluate((image) => image.complete && image.naturalWidth > 0), true);
+  assert.equal(await hero.locator(".hero-dialogue__lead").innerText(), "Coming to Alexa...");
+  assert.equal(await hero.locator(".hero-dialogue__command").innerText(), "Luna Stories");
+  assert.match(await page.locator("#como .how-pill__desc").first().innerText(), /Cuentos Luna in Spanish.*Alexa, abre cuentos luna/);
+  for (const description of await hero.locator(".hero-subtitle > span").allTextContents()) {
+    assert.match(description, /Luna Stories is coming/);
+    assert.match(description, /Cuentos Luna free in Spanish/);
+  }
+  const availability = hero.locator("[data-hero-actions] .hero-availability");
+  assert.equal((await availability.textContent()).replace(/\s+/g, " ").trim(), "Luna Stories. Coming soon in English");
+  assert.equal(await availability.evaluate((element) => element.tagName), "SPAN");
+  assert.equal(await availability.getAttribute("tabindex"), null);
+  assert.equal(await availability.getAttribute("href"), null);
+  assert.equal(await hero.getByRole("link", { name: "How it works" }).getAttribute("href"), "en/#como");
+  assert.equal(await checkout.getAttribute("href"), "https://pay.hotmart.com/K104828315K");
+  assert.equal(await demo.getAttribute("href"), "assets/demo/demo_eng.pdf");
+});
+
+test("English home and FAQ describe Luna Stories as upcoming in content, SEO and structured data", async (t) => {
+  const { page } = await openPage(t);
+  for (const path of ["/en/", "/en/faq/"]) {
+    await page.goto(path);
+    assert.match(await page.title(), /Luna Stories.*Luny Tales/);
+    for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+      assert.match(await page.locator(selector).getAttribute("content"), /upcoming.*Cuentos Luna.*Spanish/);
+    }
+    const structuredData = (await page.locator('script[type="application/ld+json"]').allTextContents()).join("\n");
+    assert.match(structuredData, /Luna Stories/);
+    assert.match(structuredData, /Cuentos Luna/);
+    assert.doesNotMatch(structuredData, /Alexa, open Luny Tales/);
+  }
+  await page.locator("summary", { hasText: "Can I use Luna Stories on Alexa?" }).click();
+  assert.equal(await page.getByText(/Luna Stories is the upcoming English-language skill/).isVisible(), true);
+});
+
+test("Spanish hero offers an independent pause control for ambient motion", async (t) => {
+  const { page } = await openPage(t);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+
+  const sky = page.locator('[data-hero-ambient][aria-hidden="true"]');
+  const toggle = page.locator("[data-hero-ambient-toggle]");
+  assert.equal(await sky.count(), 1);
+  await toggle.waitFor({ state: "visible" });
+  assert.equal(await toggle.innerText(), "Pausar animación");
+  for (const [kind, count] of [["star", 7], ["dust", 24], ["haze", 5], ["shooting", 1]]) {
+    assert.equal(await sky.locator(`[data-ambient-kind="${kind}"]:visible`).count(), count, kind);
+  }
+  await page.waitForFunction(() => {
+    const brightSides = new Set([...document.querySelectorAll('[data-ambient-kind="star"]')]
+      .filter((star) => Number(getComputedStyle(star).opacity) >= 0.7)
+      .map((star) => parseFloat(star.style.getPropertyValue("--sky-x")) < 50 ? "left" : "right"));
+    return brightSides.size === 2;
+  }, null, { timeout: 3000 });
+
+  await page.locator("[data-hero-actions] a").last().focus();
+  await page.keyboard.press("Tab");
+  assert.equal(await toggle.evaluate((button) => button === document.activeElement), true);
+  await page.keyboard.press("Enter");
+  assert.equal(await toggle.innerText(), "Reanudar animación");
+  await toggle.press("Enter");
+  assert.equal(await toggle.innerText(), "Pausar animación");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await toggle.waitFor({ state: "hidden" });
+  assert.equal(await sky.count(), 1);
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/en/");
+  await toggle.waitFor({ state: "visible" });
+  assert.equal(await sky.count(), 1);
+  assert.equal(await toggle.innerText(), "Pause animation");
+  await toggle.press("Enter");
+  assert.equal(await toggle.innerText(), "Resume animation");
+});
+
+test("compact Spanish hero keeps its scene, copy and actions in reading order", async (t) => {
+  const { page } = await openPage(t);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const hero = page.locator(".hero-luny--home");
+  const shortCopy = "Historias originales y música relajante para dormir. Disfruta de Cuentos Luna gratis en Amazon Alexa.";
+
+  for (const width of [390, 706, 783]) {
+    await page.setViewportSize({ width, height: 844 });
+    const order = await hero.evaluate((node) => {
+      const parts = [".hero-logo", ".hero-dialogue-scene", ".hero-title", ".hero-subtitle", "[data-hero-actions]"];
+      const items = parts.map((part) => node.querySelector(part));
+      const readingOrder = items.every((item, index) => !index || Boolean(items[index - 1].compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING));
+      const visualOrder = items.every((item, index) => !index || items[index - 1].getBoundingClientRect().top < item.getBoundingClientRect().top);
+      return { readingOrder, visualOrder };
+    });
+    assert.deepEqual(order, { readingOrder: true, visualOrder: true });
+    assert.equal(await hero.locator("h1").count(), 1);
+    assert.equal(await hero.locator(".hero-subtitle").innerText(), shortCopy);
+  }
+
+  await page.setViewportSize({ width: 965, height: 863 });
+  assert.match(await hero.locator(".hero-subtitle").innerText(), /Historias originales y melodías relajantes/);
+  const sideBySide = await hero.evaluate((node) => {
+    const scene = node.querySelector(".hero-dialogue-scene").getBoundingClientRect();
+    const heading = node.querySelector(".hero-title").getBoundingClientRect();
+    return scene.left >= heading.right && scene.top < heading.bottom;
+  });
+  assert.equal(sideBySide, true);
+});
+
+test("homepage hero fills the viewport below the navigation in both languages", async (t) => {
+  const { page } = await openPage(t);
+  const hero = page.locator("header.hero-luny--home");
+
+  for (const path of ["/", "/en/"]) {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto(path);
+
+    for (const size of [
+      { width: 1440, height: 1000 },
+      { width: 1024, height: 1366 },
+      { width: 768, height: 1366 },
+    ]) {
+      await page.setViewportSize(size);
+      assert.ok(await hero.evaluate((element) => element.getBoundingClientRect().bottom >= innerHeight - 1),
+        `${path} leaves part of the next section visible at ${size.width} × ${size.height}`);
+    }
+
+    const navbar = page.locator(".navbar-luny");
+    const readNavbarHeight = async () => (await navbar.boundingBox()).height;
+    const waitForMeasuredHeight = (height) => page.waitForFunction((expected) => {
+      const homeHero = document.querySelector(".hero-luny--home");
+      const measured = parseFloat(homeHero.style.getPropertyValue("--hero-nav-height"));
+      return Math.abs(measured - expected) < 1;
+    }, height);
+
+    const before = await readNavbarHeight();
+    const toggler = page.locator(".navbar-toggler");
+    const reject = page.locator("#cookieReject");
+    if (await reject.isVisible()) await reject.click();
+    await toggler.press("Enter");
+    await page.locator("#nav.show").waitFor();
+    const open = await readNavbarHeight();
+    assert.ok(open > before);
+    await waitForMeasuredHeight(open);
+    await page.keyboard.press("Escape");
+    await page.locator("#nav").waitFor({ state: "hidden" });
+    await waitForMeasuredHeight(before);
+  }
+});
+
 async function clickTrackedLink(page, eventName) {
   const link = page.locator(`[data-meta-event="${eventName}"]`).first();
   await link.evaluate((element) => {

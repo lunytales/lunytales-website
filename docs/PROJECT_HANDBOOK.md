@@ -223,15 +223,14 @@ Pipeline steps:
 2. `npm run check` and Chromium setup
 3. Build and smoke-test production and preview modes on Astro Preview
 
-The smoke tests cover all ten public pages, both PDFs, sitemap, robots, 404 responses, skip navigation, and consent in Chromium with mocked vendors. GitHub Actions handles CI. Cloudflare Pages handles deployments.
+The smoke tests cover all ten public pages, both PDFs, sitemap, robots, 404 responses, skip navigation, and consent in Chromium with mocked vendors. They also verify Alexa availability by language, book links, responsive layout, and motion controls. GitHub Actions handles CI. Cloudflare Pages handles deployments.
 
 ## 11) Asset Strategy
 
 - Static assets are under `public/assets/...`.
-- Home hero uses:
-  - shared responsive mascot assets: `mascota-luny-512.webp`, `mascota-luny-640.webp`, `mascota-luny-768.webp`, `mascota-luny-1024.webp`
-  - shared background asset: `hero-bg.jpg`
-  - locale-specific title art: ES `logo2.svg`, EN `hero-title-en.svg`
+- Both homepages share the hero, responsive background (`hero-bg.webp`, `hero-bg-mobile.webp`), and Luny variants (`mascota-hero-es-{352,512,768,1022}.webp`).
+- Each homepage displays its official skill SVG in the same hero slot. The Spanish homepage uses `cuentos-luna-hero.svg` and the English homepage uses `luna-stories-hero.svg`.
+- CSS enlarges the Luna Stories SVG within that slot on tablet and desktop. The sizing is independent of the GSAP entrance.
 - Demo PDFs:
   - ES: `assets/demo/demo.pdf`
   - EN: `assets/demo/demo_eng.pdf`
@@ -242,7 +241,8 @@ The smoke tests cover all ten public pages, both PDFs, sitemap, robots, 404 resp
 ## 12) Key Shared Components
 
 - `src/layouts/SiteLayout.astro`: head/nav/footer/cookie/tracking shell.
-- `src/components/HomePage.astro`: shared home content structure.
+- `src/components/HomePage.astro`: shared home structure, SEO, and hero. The hero loads GSAP for the intro and supports pause and reduced motion for the ambient sky.
+- The Cuentos Luna Quick Link and original Spanish voice command are in `src/config/site.ts`. The English speech bubble previews Luna Stories. The homepage shows the noninteractive status “Coming soon in English” and links “How it works” to instructions for the live Spanish skill.
 - `src/components/StoriesCards.astro`: reusable stories cards block (optional heading control).
 - `src/components/FaqSection.astro`: shared FAQ section for ES/EN (topic nav, anchors, and accordions).
 
@@ -301,9 +301,7 @@ Deployment flow:
   - ES: `Preguntas frecuentes`
   - EN: `FAQ`
 - FAQ copy, topic navigation anchors, and ES/EN editorial consistency were refined.
-- Skill naming convention in content:
-  - ES: `Cuentos Luna`
-  - EN: `Luny Tales`
+- LUNY-007 product names: `Luny Tales` is the brand, `Cuentos Luna` is the live Spanish-language skill, and `Luna Stories` is the upcoming English-language skill.
 - Branch QA policy: always use the stable Cloudflare Pages branch alias URL (`https://<normalized-branch>.lunytales-website.pages.dev`) for ongoing review; avoid hash-specific deploy URLs as the primary QA link.
 
 ## 19) FAQ hero and visual alignment (2026-03)

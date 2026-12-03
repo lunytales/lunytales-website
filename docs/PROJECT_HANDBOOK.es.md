@@ -223,15 +223,14 @@ Pasos:
 2. `npm run check` e instalación de Chromium
 3. Compilación y smoke tests para producción y preview, servidos por Astro Preview
 
-Las pruebas cubren las diez páginas públicas, los dos PDF, el sitemap, robots, respuestas 404, salto al contenido y consentimiento en Chromium con proveedores simulados. El workflow ejecuta comprobaciones de CI. Cloudflare Pages opera el despliegue.
+Las pruebas cubren las diez páginas públicas, los dos PDF, el sitemap, robots, respuestas 404, salto al contenido y consentimiento en Chromium con proveedores simulados. También comprueban la disponibilidad de Alexa por idioma, los enlaces del libro, la composición adaptable y los controles de movimiento. El workflow ejecuta comprobaciones de CI. Cloudflare Pages opera el despliegue.
 
 ## 11) Estrategia de assets
 
 - Los assets estáticos viven en `public/assets/...`.
-- El hero del home usa:
-  - assets responsivos compartidos de mascota: `mascota-luny-512.webp`, `mascota-luny-640.webp`, `mascota-luny-768.webp`, `mascota-luny-1024.webp`
-  - fondo compartido: `hero-bg.jpg`
-  - arte de título por idioma: ES `logo2.svg`, EN `hero-title-en.svg`
+- Las dos portadas comparten el hero, el fondo adaptable (`hero-bg.webp`, `hero-bg-mobile.webp`) y las variantes de Luny (`mascota-hero-es-{352,512,768,1022}.webp`).
+- Cada portada muestra el SVG oficial de su skill en el mismo espacio del hero. Español usa `cuentos-luna-hero.svg` e inglés, `luna-stories-hero.svg`.
+- En tablet y escritorio, CSS amplía el SVG de Luna Stories dentro de ese espacio. El ajuste de tamaño es independiente de la entrada de GSAP.
 - PDFs demo:
   - ES: `assets/demo/demo.pdf`
   - EN: `assets/demo/demo_eng.pdf`
@@ -242,7 +241,8 @@ Las pruebas cubren las diez páginas públicas, los dos PDF, el sitemap, robots,
 ## 12) Componentes compartidos clave
 
 - `src/layouts/SiteLayout.astro`: shell global (head/nav/footer/cookies/tracking).
-- `src/components/HomePage.astro`: estructura compartida del home.
+- `src/components/HomePage.astro`: estructura, SEO y hero compartidos. El hero carga GSAP para la entrada y gestiona el cielo con pausa y movimiento reducido.
+- El Quick Link y comando de voz de Cuentos Luna se configuran en `src/config/site.ts`. La burbuja inglesa presenta Luna Stories como futura skill. «Coming soon in English» indica su estado sin enlazar y «How it works» lleva a la explicación de la skill disponible en español.
 - `src/components/StoriesCards.astro`: bloque reutilizable de cards de cuentos (permite ocultar/mostrar encabezado).
 - `src/components/FaqSection.astro`: sección FAQ compartida para ES/EN (TOC, anchors y acordeones).
 
@@ -301,9 +301,7 @@ Flujo de despliegue:
   - ES: `Preguntas frecuentes`
   - EN: `FAQ`
 - Se refinaron copy, navegación interna por temas (anchors) y consistencia editorial ES/EN.
-- Convención de nombre de skill en contenido:
-  - ES: `Cuentos Luna`
-  - EN: `Luny Tales`
+- Nomenclatura de producto de LUNY-007: `Luny Tales` es la marca, `Cuentos Luna` la skill disponible en español y `Luna Stories` la futura skill en inglés.
 - QA de ramas: usar siempre la URL estable de rama en Cloudflare Pages (`https://<rama-normalizada>.lunytales-website.pages.dev`) para revisión continua; evitar depender de URLs hash por deploy.
 
 ## 19) Hero FAQ y alineación visual (2026-03)

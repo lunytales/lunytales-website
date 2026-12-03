@@ -1,0 +1,134 @@
+.hero-sky{
+  --sky-unit: clamp(1.15px, 100vw / 650, 4px);
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-sky__object{
+  position: absolute;
+  left: var(--sky-stacked-x);
+  top: var(--sky-stacked-y);
+  --sky-diameter: calc(var(--sky-size) * var(--sky-unit));
+  width: var(--sky-diameter);
+  margin: calc(var(--sky-diameter) / -2) 0 0 calc(var(--sky-diameter) / -2);
+  aspect-ratio: 1;
+}
+
+@media (min-width: 62rem){
+  .hero-sky__object{
+    left: var(--sky-x);
+    top: var(--sky-y);
+  }
+}
+
+.hero-sky [data-ambient-tier="tablet"],
+.hero-sky [data-ambient-tier="desktop"]{
+  display: none;
+}
+
+@media (min-width: 48rem) and (min-height: 30rem){
+  .hero-sky [data-ambient-tier="tablet"]{ display: block; }
+}
+
+@media (min-width: 62rem) and (orientation: landscape) and (hover: hover) and (pointer: fine){
+  .hero-sky [data-ambient-tier="desktop"]{ display: block; }
+}
+
+.hero-sky__points{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #e1d9ff;
+}
+
+.hero-sky [data-ambient-kind="star"]{
+  opacity: .25;
+  transform: scale(.8);
+}
+
+.hero-sky [data-ambient-kind="star"]::before{
+  content: "";
+  position: absolute;
+  inset: -33%;
+  background: radial-gradient(circle, rgba(225,217,255,.42), rgba(200,186,255,.14) 42%, transparent 70%);
+}
+
+.hero-sky [data-ambient-kind="star"] svg{
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: #e1d9ff;
+}
+
+.hero-sky [data-ambient-kind="dust"]{
+  border-radius: 50%;
+  background: radial-gradient(circle, #d9d0ff 28%, rgba(217,208,255,.68) 52%, transparent 72%);
+  opacity: .17;
+}
+
+.hero-sky [data-ambient-kind="haze"]{
+  /* Sample a soft edge at one, two and three blur radii (2.1 reference units). */
+  --sky-radius: calc(var(--sky-core) * var(--sky-unit));
+  --sky-blur: calc(2.1 * var(--sky-unit));
+  background: radial-gradient(circle closest-side,
+    rgba(191,182,255,.96) max(0px, var(--sky-radius) - 2 * var(--sky-blur)),
+    rgba(191,182,255,.8) calc(var(--sky-radius) - var(--sky-blur)),
+    rgba(191,182,255,.48) var(--sky-radius),
+    rgba(191,182,255,.16) calc(var(--sky-radius) + var(--sky-blur)),
+    rgba(191,182,255,.035) calc(var(--sky-radius) + 2 * var(--sky-blur)),
+    transparent 100%);
+  opacity: .12;
+}
+
+.hero-sky__shooting{
+  opacity: 0;
+}
+
+.hero-sky__shooting::before{
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: calc(.95 * var(--sky-unit));
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgba(213,202,255,.42) 56%, #e1d9ff 97%, transparent);
+  transform: rotate(-29.5deg);
+  transform-origin: 100% 50%;
+}
+
+.hero-sky-toggle{
+  position: absolute;
+  z-index: 2;
+  inset-block-end: .5rem;
+  inset-inline-end: clamp(.75rem, 3vw, 2.25rem);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .35rem .65rem;
+  color: #fdf6ff;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: .82rem;
+  /* Keep the label readable over brighter stars without a button background. */
+  text-shadow: 0 0 1px #23176b, 0 .75px #23176b, 0 -.75px #23176b, .75px 0 #23176b, -.75px 0 #23176b;
+}
+
+.hero-sky-toggle:hover{
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.hero-sky-toggle:focus-visible{
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.hero-sky-toggle[hidden]{
+  display: none;
+}

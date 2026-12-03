@@ -9,15 +9,17 @@ import { createFaqStructuredData } from "../../lib/structured-data";
 const lang = "en" as const;
 const strings = getStrings(lang);
 const contactMailto = createContactMailto(strings.footer.email, lang);
+const title = "Luna Stories and Digital Book FAQ | Luny Tales";
+const description = "Learn about the upcoming Luna Stories skill in English, Cuentos Luna on Alexa in Spanish, and how to buy and access the Luny Tales digital book.";
 const seo = createSeo({
   page: "faqEn",
   meta: {
-    title: "Frequently Asked Questions | Luny Tales",
-    description: "Answers about purchase, access, and usage for Luny Tales families.",
-    ogTitle: "Frequently Asked Questions | Luny Tales",
-    ogDescription: "Answers about purchase, access, and usage for Luny Tales families.",
-    twitterTitle: "Frequently Asked Questions | Luny Tales",
-    twitterDescription: "Answers about purchase, access, and usage for Luny Tales families.",
+    title,
+    description,
+    ogTitle: title,
+    ogDescription: description,
+    twitterTitle: title,
+    twitterDescription: description,
   },
   baseHref: import.meta.env.BASE_URL,
 });

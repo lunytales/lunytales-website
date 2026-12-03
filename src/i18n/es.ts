@@ -1,3 +1,7 @@
+import { SITE_CONFIG } from "../config/site";
+
+const alexaInvocation = `«${SITE_CONFIG.alexaVoiceCommandEs}»`;
+
 export const es = {
   meta: {
     title: "Cuentos para dormir para niños | Luny Tales",
@@ -25,34 +29,37 @@ export const es = {
     languageEn: "English",
   },
   hero: {
-    titleImageSrc: "assets/img/logo2.svg",
-    mascotImageSrc: "assets/img/mascota.webp",
-    logoAlt: "A dormir en 3 cuentos",
-    title: "Cuentos para dormir que acompañan su noche",
-    subtitle: "Historias breves para niñas y niños de 3 a 8 años, creadas para hacer de la hora de dormir un momento más tranquilo, cercano y especial.",
-    buyNow: "Comprar ahora",
-    buyAria: "Comprar ahora Luny Tales en Hotmart (hero)",
-    includeCta: "Ver qué incluye",
+    logoAlt: "Cuentos Luna",
+    title: "Cuentos y música para acompañar sus noches",
+    subtitle: "Historias originales y melodías relajantes para hacer de la hora de dormir un momento mágico. Disfruta de Cuentos Luna completamente gratis en Amazon Alexa.",
+    subtitleMobile: "Historias originales y música relajante para dormir. Disfruta de Cuentos Luna gratis en Amazon Alexa.",
+    primaryCta: "Abrir gratis en Alexa",
+    primaryCtaAria: "Abrir gratis en Alexa la skill Cuentos Luna (se abre en una nueva pestaña)",
+    secondaryCta: "Cómo funciona",
     mascotAlt: "Luny, el búho mascota de Luny Tales",
+    promptLead: "Solo di...",
+    promptMessage: SITE_CONFIG.alexaVoiceCommandEs,
+    pause: "Pausar animación",
+    resume: "Reanudar animación",
   },
   includes: {
-    title: "Qué incluye",
+    title: "Un mundo por descubrir",
     items: [
       {
-        title: "PDF interactivo",
-        note: "Contenido principal (pago único).",
-      },
-      {
-        title: "Audiocuentos",
-        note: "Acceso para escuchar cuando quieras.",
+        title: "Audiocuentos originales",
+        note: "Historias que despiertan la imaginación y siembran valores.",
       },
       {
         title: "Música para dormir",
-        note: "Ambiente suave para cerrar el día.",
+        note: "Melodías suaves para terminar el día con calma.",
       },
       {
-        title: "Skill de Alexa",
-        note: "Escúchalos por comando de voz, manos libres.",
+        title: "Historias de temporada",
+        note: "Cuentos especiales que llegan con la magia de cada celebración.",
+      },
+      {
+        title: "Completamente gratis",
+        note: "Disfruta de Cuentos Luna en Alexa, sin suscripciones.",
       },
     ],
   },
@@ -82,19 +89,19 @@ export const es = {
     demoAria: "Ver demo (PDF) — se abre en una nueva pestaña",
   },
   how: {
-    title: "Cómo funciona",
+    title: "La magia comienza con tu voz",
     items: [
       {
-        title: "Elige un cuento",
-        description: "Selecciona una historia corta y perfecta para cerrar el día.",
+        title: "Llama a Luny",
+        description: `Solo di ${alexaInvocation} en tu dispositivo y Luny te dará la bienvenida.`,
       },
       {
-        title: "Lee o escucha",
-        description: "PDF interactivo o audiocuento narrado: tú eliges según la noche.",
+        title: "Elige cuento o música",
+        description: "Déjate sorprender por una historia seguida de una canción, o disfruta de nuestra colección musical.",
       },
       {
-        title: "Cierra con calma",
-        description: "Música ambiental y control por voz con Alexa para una rutina perfecta.",
+        title: "Descansa y sueña",
+        description: "La experiencia termina en silencio, sin interrumpir el descanso.",
       },
     ],
   },
