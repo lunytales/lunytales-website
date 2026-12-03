@@ -4,9 +4,10 @@ import { getStrings, type Language } from "../i18n";
 interface Props {
   lang: Language;
   showHeader?: boolean;
+  motion?: boolean;
 }
 
-const { lang, showHeader = true } = Astro.props;
+const { lang, showHeader = true, motion = false } = Astro.props;
 const strings = getStrings(lang);
 
 const storyImageSources = [
@@ -28,7 +29,7 @@ const storyImageSizes = "(max-width: 575.98px) calc(100vw - 2rem), (max-width: 9
 const StoryTitleTag = showHeader ? "h3" : "h2";
 ---
 {showHeader && (
-  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4" data-motion={motion ? "heading" : undefined}>
     <div>
       <h2 class="fw-bold mb-1">{strings.stories.title}</h2>
       <p class="text-secondary mb-0">{strings.stories.subtitle}</p>
@@ -38,9 +39,9 @@ const StoryTitleTag = showHeader ? "h3" : "h2";
 
 <div class="row g-3">
   {strings.stories.items.map((story, index) => (
-    <div class="col-lg-4">
-      <article class="story-vertical card h-100 shadow-sm">
-        <div class="story-vertical__media">
+    <div class="col-lg-4" data-motion={motion ? "item" : undefined}>
+      <article class="story-vertical card h-100 shadow-sm" data-motion={motion ? "surface" : undefined}>
+        <div class="story-vertical__media" data-motion={motion ? "mask" : undefined}>
           <img
             src={storyImageSources[index]?.defaultSrc ?? storyImageSources[0].defaultSrc}
             srcset={storyImageSources[index]?.srcSet ?? storyImageSources[0].srcSet}
@@ -51,11 +52,12 @@ const StoryTitleTag = showHeader ? "h3" : "h2";
             class="story-vertical__img"
             loading="lazy"
             decoding="async"
+            data-motion={motion ? "art" : undefined}
           >
         </div>
         <div class="story-vertical__body">
-          <StoryTitleTag class="story-title">{story.title}</StoryTitleTag>
-          <p class="story-desc">{story.description}</p>
+          <StoryTitleTag class="story-title" data-motion={motion ? "detail" : undefined}>{story.title}</StoryTitleTag>
+          <p class="story-desc" data-motion={motion ? "detail" : undefined}>{story.description}</p>
         </div>
       </article>
     </div>
