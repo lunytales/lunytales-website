@@ -187,6 +187,7 @@ test("Spanish hero offers Alexa while the book keeps its checkout and demo", asy
 
 test("Spanish hero offers an independent pause control for ambient motion", async (t) => {
   const { page } = await openPage(t);
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
 
   const sky = page.locator('[data-hero-ambient][aria-hidden="true"]');
@@ -194,6 +195,15 @@ test("Spanish hero offers an independent pause control for ambient motion", asyn
   assert.equal(await sky.count(), 1);
   await toggle.waitFor({ state: "visible" });
   assert.equal(await toggle.innerText(), "Pausar el cielo");
+  for (const [kind, count] of [["star", 7], ["dust", 24], ["haze", 5], ["shooting", 1]]) {
+    assert.equal(await sky.locator(`[data-ambient-kind="${kind}"]:visible`).count(), count, kind);
+  }
+  await page.waitForFunction(() => {
+    const brightSides = new Set([...document.querySelectorAll('[data-ambient-kind="star"]')]
+      .filter((star) => Number(getComputedStyle(star).opacity) >= 0.7)
+      .map((star) => parseFloat(star.style.getPropertyValue("--sky-x")) < 50 ? "left" : "right"));
+    return brightSides.size === 2;
+  }, null, { timeout: 3000 });
 
   await toggle.press("Enter");
   assert.equal(await toggle.innerText(), "Reanudar el cielo");
