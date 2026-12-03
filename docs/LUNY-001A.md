@@ -1,28 +1,30 @@
 # LUNY-001A · Verificación de infraestructura y dependencias
 
+> Registro histórico de LUNY-001A. Los SHAs, comprobaciones y propuestas de este archivo corresponden a aquel corte. El [manual técnico vigente](PROJECT_HANDBOOK.es.md) contiene los pendientes y el flujo operativo actuales.
+
 ## Evidencia del despliegue de referencia
 
 - GitHub reportó `15433ff6c2372ea0f17dc2774710c68fbb672a73` en `main`. Su check público de Cloudflare Pages `109103096585` registró un despliegue exitoso para ese SHA y enlazó `819e2451.lunytales-website.pages.dev`. El workflow de CI confirmó el mismo SHA. [Check público de Pages](https://api.github.com/repos/lunytales/lunytales-website/check-runs/109103096585) · [CI](https://github.com/lunytales/lunytales-website/actions/runs/36473963329)
 - Diez respuestas públicas coincidieron por SHA-256 entre el dominio principal, el URL del build registrado por GitHub y la compilación local limpia de `15433ff`. Se compararon la hoja de estilos, tres scripts, `robots.txt`, los tres XML de sitemap y los dos bundles de Bootstrap. Esto corrobora la línea base de contenido servido. El PR #8 cambió únicamente el README y otros builds del mismo código pueden producir los mismos bytes. [Sitio público](https://lunytales.com/) · [Build registrado](https://819e2451.lunytales-website.pages.dev/) · [PR #8](https://github.com/lunytales/lunytales-website/pull/8/files)
 - LUNY-001 también citó metadatos devueltos por un conector de Cloudflare. La titularidad del contexto de ese conector quedó sin validar tras la aclaración de Producto. En LUNY-001A la evidencia se obtuvo de GitHub, HTTP público y archivos locales. La asignación del deployment activo al dominio y los datos internos de cuenta requieren cotejo en la cuenta titular de Luny Tales.
 
-## Pendientes en la cuenta titular de Cloudflare
+## Propuestas registradas en la cuenta titular de Cloudflare
 
 | Pendiente | Configuración propuesta y verificación |
 | --- | --- |
 | Confirmar el deployment de producción | En el proyecto Pages, comprobar el deployment activo, su SHA, los dominios asociados, la rama de producción, el comando y directorio de build, el runtime instalado y los entornos production/preview. Cotejar el deployment `819e2451` con el check público y confirmar que cualquier valor de `PUBLIC_ASSET_VERSION` distingue los scripts nuevos de los anteriores. |
-| Redirigir `www.lunytales.com` | Actualmente devuelve `404` en HTTP público. Tras revisar el registro DNS existente, usar una entrada `www` proxied y un redirect permanente hacia `https://lunytales.com`, con coincidencia de subrutas, sufijo de ruta y query preservados. El patrón oficial usa un registro `A` proxied a `192.0.2.1` para un host dedicado al redirect. Verificar `/` y `/en/faq/?source=qa` bajo HTTPS y el comportamiento de HTTP. [Guía de Cloudflare para `www`](https://developers.cloudflare.com/pages/how-to/www-redirect/) |
+| Redirigir `www.lunytales.com` | En ese corte devolvía `404` en HTTP público. Tras revisar el registro DNS existente, usar una entrada `www` proxied y un redirect permanente hacia `https://lunytales.com`, con coincidencia de subrutas, sufijo de ruta y query preservados. El patrón oficial usa un registro `A` proxied a `192.0.2.1` para un host dedicado al redirect. Verificar `/` y `/en/faq/?source=qa` bajo HTTPS y el comportamiento de HTTP. [Guía de Cloudflare para `www`](https://developers.cloudflare.com/pages/how-to/www-redirect/) |
 | Resolver el alias de producción `pages.dev` | `lunytales-website.pages.dev` devuelve `200` y la portada declara canonical al dominio principal. Propuesta de Bulk Redirect `301` para ese hostname exacto, con subrutas, sufijo y query preservados. Dejar desactivada la inclusión de subdominios para preservar aliases de rama y de deployment. Verificar el redirect, los previews por separado y su política de `noindex`. [Guía de Cloudflare para `pages.dev`](https://developers.cloudflare.com/pages/how-to/redirect-to-custom-domain/) |
 | Verificar 404, sitemap y preview en el edge | Cuando se autorice un despliegue de la rama, comprobar `404` y el documento de error ante una ruta y un asset ausentes, además de `200` para las diez rutas, un sitemap sin índices anidados y `noindex` en preview. Mantener la comprobación del redirect legacy en el edge. [Reglas de servicio de Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/) |
 | Alinear Node | Propuesta de Node **24 LTS** con el mismo parche soportado en desarrollo, Actions y Pages. Registrar la versión en `.node-version`, usarla en Actions y comprobar `NODE_VERSION` y la imagen de build de Pages. En Node `24.23.0` pasaron instalación limpia, tipos y los ocho smoke tests por modo. Node 20 sigue siendo la versión configurada en el workflow de este corte. [Ciclo de soporte](https://nodejs.org/en/about/previous-releases) · [Imagen de build de Pages](https://developers.cloudflare.com/pages/configuration/build-image/) |
 
-## Riesgo de dependencias
+## Riesgo de dependencias en el corte LUNY-001A
 
-En el lockfile de referencia, `npm audit` reportó 13 paquetes y 50 avisos únicos. Tras actualizar las resoluciones compatibles, reportó 6 paquetes y 20 avisos únicos. Permanecen Astro, esbuild, sharp, SVGO, Zod y el hallazgo indirecto de `zod-to-ts`. Se mantuvo Astro `5.18.1`. El diff del lockfile conserva la versión mayor de cada dependencia preexistente.
+En el lockfile de referencia, `npm audit` reportó 13 paquetes y 50 avisos únicos. Tras actualizar las resoluciones compatibles, reportó 6 paquetes y 20 avisos únicos. Permanecían Astro, esbuild, sharp, SVGO, Zod y el hallazgo indirecto de `zod-to-ts`. Se mantuvo Astro `5.18.1`. El diff del lockfile conserva la versión mayor de cada dependencia preexistente.
 
 La exposición se evaluó por la ruta de ejecución. Cloudflare Pages sirve la salida estática. Los insumos de compilación provienen del repositorio y la ejecución local de desarrollo constituye una superficie diferente. Las conclusiones describen el código y el despliegue observado. El chequeo de exposición en previews remotos depende de la cuenta titular.
 
-### Avisos que permanecen
+### Avisos que permanecían en ese corte
 
 | Paquete y aviso | Exposición evaluada | Resolución pendiente |
 | --- | --- | --- |
@@ -61,4 +63,4 @@ La exposición se evaluó por la ruta de ejecución. Cloudflare Pages sirve la s
 | SVGO `4.0.2` | [GHSA-2p49-hgcm-8545](https://github.com/advisories/GHSA-2p49-hgcm-8545) (eliminación incompleta de scripts en SVG). Se actualizó el parche compatible. La web sirve SVG versionados. |
 | Vite `6.4.6` | [GHSA-v6wh-96g9-6wx3](https://github.com/advisories/GHSA-v6wh-96g9-6wx3) (integración de editores y rutas UNC en Windows), [GHSA-698v-4r3x-3vcv](https://github.com/advisories/GHSA-698v-4r3x-3vcv) (escape de argumentos de editor en Windows), [GHSA-r825-w8mm-5pxw](https://github.com/advisories/GHSA-r825-w8mm-5pxw) (interpretación de argumentos de editor), [GHSA-587h-7wmj-h5pm](https://github.com/advisories/GHSA-587h-7wmj-h5pm) (comprobación de rutas de editores en Windows), [GHSA-9jrq-w75r-8gcw](https://github.com/advisories/GHSA-9jrq-w75r-8gcw) (middleware personalizado de desarrollo), [GHSA-rq7h-c2jc-7f22](https://github.com/advisories/GHSA-rq7h-c2jc-7f22) (límites de archivos en servidor de desarrollo), [GHSA-fx2h-pf6j-xcff](https://github.com/advisories/GHSA-fx2h-pf6j-xcff) (rutas alternativas de Windows). Vite participa en la compilación y el desarrollo local. El origen público es Pages estático. |
 
-El identificador temporal de GA4 se conserva en la configuración del sitio. La comprobación del flujo de datos en una propiedad definitiva y la revisión del aviso de privacidad web requieren decisión de Producto.
+El corte conservó el identificador temporal de GA4. Los pendientes de analítica y privacidad web se mantienen en el manual técnico vigente.

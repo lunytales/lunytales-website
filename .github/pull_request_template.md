@@ -4,11 +4,13 @@
 
 ## Validation
 
-- [ ] `npm run build`
+- [ ] `npm run check` and `npm run build`
+- [ ] Relevant smoke tests run with analytics mocked
 - [ ] Relevant ES/EN routes reviewed
+- [ ] Responsive motion, keyboard, and reduced motion reviewed if motion changed
 - [ ] `robots.txt` and `sitemap.xml` reviewed if routing or SEO changed
-- [ ] Cloudflare Pages branch preview reviewed if UI or content changed
-- [ ] `CI Checks` is green
+- [ ] Handbooks updated if a durable behavior changed
+- [ ] CI and the Cloudflare Pages preview verified for the PR head
 
 ## Risk
 
