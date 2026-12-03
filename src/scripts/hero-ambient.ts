@@ -27,50 +27,65 @@ export function createHeroAtmosphere(sky: HTMLElement) {
       tracks.push({ timeline, media });
 
       select("star").forEach((star, index) => {
-        const shimmer = gsap.timeline({ repeat: -1, repeatDelay: 2.1 + index * 0.9 + delay });
+        const rise = 0.87 + index * 0.12;
+        const fall = 1.28 + index * 0.09;
+        const period = 6.3 + index * 0.89 + delay * 0.8;
+        const shimmer = gsap.timeline({ repeat: -1, repeatDelay: period - rise - fall });
         shimmer
           .to(star, {
-            opacity: 0.89 - index * 0.041,
-            scale: 1.12 - index * 0.013,
-            duration: 1 + index * 0.08,
+            opacity: 0.85 - index * 0.04,
+            scale: 1.2 - index * 0.017,
+            duration: rise,
             ease: "sine.inOut",
           })
-          .to(star, { opacity: 0.23, scale: 1, duration: 1.28 + index * 0.05, ease: "sine.inOut" });
-        timeline.add(shimmer, 0.6 + delay + index * 1.07);
+          .to(star, { opacity: 0.25, scale: 1, duration: fall, ease: "sine.inOut" });
+        timeline.add(shimmer, 0.18 + delay + index * 0.81);
       });
 
       select("dust").forEach((particle, index) => {
-        const duration = 8.9 + index * 1.26 + delay;
-        const drift = gsap.timeline({ repeat: -1, repeatDelay: 0.85 + index * 0.36 });
+        const variation = (index * 5) % 9;
+        const duration = 8.35 + variation * 0.58 + delay;
+        const rightmostStart = Math.max(
+          parseFloat(particle.style.getPropertyValue("--sky-x")),
+          parseFloat(particle.style.getPropertyValue("--sky-stacked-x")),
+        );
+        const travel = Math.min(8.1 + variation * 0.53, 99 - rightmostStart);
+        const drift = gsap.timeline({ repeat: -1, repeatDelay: 0.58 + (index % 4) * 0.36 });
         drift
           .fromTo(particle, { x: 0, y: 0 }, {
-            x: `${5.8 + index * 0.44}vw`, y: `-${3.4 + index * 0.3}vh`, duration, ease: "none",
+            x: `${travel}vw`,
+            y: `-${travel * (0.55 + (variation % 3) * 0.04)}vw`,
+            duration,
+            ease: "none",
           }, 0)
           .fromTo(particle, { opacity: 0 }, {
-            opacity: 0.71 + index * 0.035, duration: 1.3 + index * 0.2, ease: "sine.inOut",
+            opacity: 0.61 + ((index * 3) % 7) * 0.045,
+            duration: 0.92 + (index % 4) * 0.28,
+            ease: "sine.inOut",
           }, 0)
-          .to(particle, { opacity: 0, duration: 2.6, ease: "sine.inOut" }, duration - 2.6);
-        timeline.add(drift, 0.4 + delay + index * 1.1);
+          .to(particle, { opacity: 0, duration: 2.4, ease: "sine.inOut" }, duration - 2.4);
+        timeline.add(drift, 0.13 + delay * 0.54 + (index % 5) * 0.62 + Math.floor(index / 5) * 0.39);
       });
 
       select("haze").forEach((orb, index) => {
-        const start = 0.65 + delay + index * 2.2;
-        timeline
+        const start = 0.24 + delay + index * 0.82;
+        const glow = gsap.timeline({ repeat: -1 });
+        glow
           .to(orb, {
-            x: index % 2 === 0 ? "-2.6vw" : "1.9vw",
-            y: `${1.9 + index * 0.65}vh`,
-            duration: 14.4 + delay + index * 3.2,
+            opacity: 0.32 - index * 0.03 - delay * 0.022,
+            duration: 2.25 + index * 0.8 + delay * 0.2,
+            ease: "sine.inOut",
+          })
+          .to(orb, { opacity: 0.12, duration: 4.5 + delay, ease: "sine.inOut" })
+          .to(orb, { opacity: 0.19, duration: 2.2 + index * 0.45, ease: "sine.inOut" });
+        timeline.add(glow, start)
+          .to(orb, {
+            x: index % 2 === 0 ? "-3.8vw" : "3.1vw",
+            y: index % 2 === 0 ? "-1.4vw" : "1.7vw",
+            duration: 10.8 + delay + index * 3.4,
             ease: "sine.inOut",
             yoyo: true,
             repeat: -1,
-          }, start)
-          .to(orb, {
-            opacity: 0.54 - index * 0.07,
-            duration: 4.1 + index * 0.8,
-            ease: "sine.inOut",
-            yoyo: true,
-            repeat: -1,
-            repeatDelay: 0.75 + index * 0.4,
           }, start);
       });
 
