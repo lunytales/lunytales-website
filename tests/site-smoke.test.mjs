@@ -165,7 +165,7 @@ test("Spanish hero offers Alexa while the book keeps its checkout and demo", asy
   assert.equal(await hero.getByText(/Solo di:/).count(), 0);
   assert.equal(await hero.locator("[data-hero-actions] a").count(), 2);
   const spanishLogo = hero.getByRole("img", { name: "Cuentos Luna", exact: true });
-  assert.match(await spanishLogo.getAttribute("src"), /cuentos-luna-hero-560\.webp$/);
+  assert.match(await spanishLogo.getAttribute("src"), /cuentos-luna-hero-v2-560\.webp$/);
   assert.equal(await spanishLogo.getAttribute("loading"), "eager");
   const mascot = hero.locator(".hero-mascota");
   assert.match(await mascot.getAttribute("src"), /mascota-hero-es-\d+\.webp$/);

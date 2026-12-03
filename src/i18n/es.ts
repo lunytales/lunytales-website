@@ -38,7 +38,7 @@ export const es = {
     languageEn: "English",
   },
   hero: {
-    titleImageSrc: "assets/img/cuentos-luna-hero-560.webp",
+    titleImageSrc: "assets/img/cuentos-luna-hero-v2-560.webp",
     mascotImageSrc: "assets/img/mascota.webp",
     logoAlt: "Cuentos Luna",
     title: "Cuentos y música para acompañar sus noches",

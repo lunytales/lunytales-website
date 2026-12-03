@@ -54,7 +54,7 @@
 
 .hero-copy .hero-logo{
   display: block;
-  margin-block-end: .75rem;
+  margin-block-end: .875rem;
 }
 
 @media (width < 48rem){
@@ -85,11 +85,11 @@
 
   .hero-luny--home .hero-copy .hero-logo{
     --hero-logo-extra-width: clamp(0px, calc((var(--hero-stable-height) - 42rem) * .65), calc(var(--hero-logo-width) * .1));
-    --hero-logo-render-width: min(calc((var(--hero-logo-width) + var(--hero-logo-extra-width)) * .91), 91%);
-    /* The column occupies half the container. Keep the lateral halo inside the viewport. */
+    --hero-logo-render-width: min(calc((var(--hero-logo-width) + var(--hero-logo-extra-width)) * .89), 89%);
+    /* Align the lettering while keeping the artwork's edge inside the viewport. */
     --hero-logo-edge-room: max(0px, calc(50vw - 100% - 1.25rem));
     width: var(--hero-logo-render-width);
-    margin-inline-start: calc(-1 * min(var(--hero-logo-render-width) * .108, var(--hero-logo-edge-room)));
+    margin-inline-start: calc(-1 * min(var(--hero-logo-render-width) * .08, var(--hero-logo-edge-room)));
   }
 }
 
