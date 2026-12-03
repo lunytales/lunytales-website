@@ -20,6 +20,7 @@ export const SITE_CONFIG = {
   hotmartUrlEs: "https://pay.hotmart.com/H100949723W?off=94i6su53",
   hotmartUrlEn: "https://pay.hotmart.com/K104828315K",
   alexaActivationUrlEs: "https://alexa-skills.amazon.com/apis/custom/skills/amzn1.ask.skill.bb928d37-e806-4c26-be97-c247491e9a26/launch",
+  alexaVoiceCommandEs: "Alexa, abre cuentos luna",
   // Temporary production validation property. See the analytics section of the handbook.
   gaMeasurementId: "G-8RCWV9MWFQ",
   paths: {

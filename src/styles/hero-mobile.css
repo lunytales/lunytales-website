@@ -1,5 +1,5 @@
 @media (width < 48rem), (width < 56rem) and ((pointer: fine) or (min-aspect-ratio: 4/5)), (width < 62rem) and (height < 30rem){
-  .hero-luny--es{
+  .hero-luny--home{
     --hero-intro-mobile: 1;
     --hero-mobile-gap: clamp(.375rem, 1.1svh, .75rem);
     --hero-mobile-mascot-width: min(66vw, clamp(10rem, 31svh, 17rem));
@@ -12,17 +12,17 @@
     padding-block: clamp(.5rem, 1.5svh, .875rem) max(.25rem, env(safe-area-inset-bottom));
   }
 
-  .hero-luny--es > .container{ grid-row: 2; }
+  .hero-luny--home > .container{ grid-row: 2; }
 
-  .hero-luny--es .hero-layout{
+  .hero-luny--home .hero-layout{
     row-gap: var(--hero-mobile-gap);
   }
 
-  .hero-luny--es .hero-copy{
+  .hero-luny--home .hero-copy{
     --hero-copy-offset: 0px;
   }
 
-  .hero-luny--es .hero-logo-slot{
+  .hero-luny--home .hero-logo-slot{
     /* Scale the artwork independently of the flow and GSAP's own transform. */
     justify-self: center;
     width: min(65vw, clamp(11rem, 29svh, clamp(15rem, 38vw, 18rem)));
@@ -30,13 +30,14 @@
     transform: scale(1.11);
   }
 
-  .hero-luny--es .hero-copy .hero-logo{
+  .hero-luny--home .hero-copy .hero-logo{
+    --hero-logo-origin: 50% 98%;
     width: 100%;
     max-width: 100%;
     margin: 0 auto;
   }
 
-  .hero-luny--es .hero-layout .hero-dialogue-scene{
+  .hero-luny--home .hero-layout .hero-dialogue-scene{
     position: relative;
     display: block;
     grid-row: 2;
@@ -47,13 +48,13 @@
     padding-block-start: clamp(.75rem, 2.8svh, 1.5rem);
   }
 
-  .hero-luny--es .hero-dialogue-scene .hero-mascota{
+  .hero-luny--home .hero-dialogue-scene .hero-mascota{
     width: var(--hero-mobile-mascot-width);
     max-width: 100%;
     margin-inline-end: clamp(.75rem, 4.2vw, 1.5rem);
   }
 
-  .hero-luny--es .hero-dialogue{
+  .hero-luny--home .hero-dialogue{
     --dialogue-tail-start: 23%;
     --dialogue-tail-width: clamp(1.25rem, 5.5vw, 1.45rem);
     position: absolute;
@@ -68,25 +69,25 @@
       calc(100% + var(--dialogue-tail-width) * .625 - 1px);
   }
 
-  .hero-luny--es .hero-dialogue__lead{
+  .hero-luny--home .hero-dialogue__lead{
     font-size: .9rem;
   }
 
-  .hero-luny--es .hero-dialogue__command{
+  .hero-luny--home .hero-dialogue__command{
     font-size: clamp(.975rem, calc(.8rem + .7vw), 1.12rem);
     text-wrap: balance;
   }
 
-  .hero-luny--es .hero-dialogue__tail{
+  .hero-luny--home .hero-dialogue__tail{
     transform: scaleX(-1);
   }
 
-  .hero-luny--es .hero-body{
+  .hero-luny--home .hero-body{
     grid-row: 3;
     text-align: center;
   }
 
-  .hero-luny--es .hero-title{
+  .hero-luny--home .hero-title{
     max-width: 24ch;
     margin-inline: auto;
     margin-block-end: .5rem !important;
@@ -95,7 +96,7 @@
     text-wrap: balance;
   }
 
-  .hero-luny--es .hero-subtitle{
+  .hero-luny--home .hero-subtitle{
     max-width: 36ch;
     margin-inline: auto;
     margin-block-end: var(--hero-mobile-gap) !important;
@@ -103,22 +104,22 @@
     line-height: 1.38;
   }
 
-  .hero-luny--es .hero-subtitle-full{ display: none; }
-  .hero-luny--es .hero-subtitle-mobile{ display: inline; }
+  .hero-luny--home .hero-subtitle-full{ display: none; }
+  .hero-luny--home .hero-subtitle-mobile{ display: inline; }
 
-  .hero-luny--es [data-hero-actions]{
+  .hero-luny--home [data-hero-actions]{
     flex-direction: column;
     align-items: center;
     gap: .125rem !important;
   }
 
-  .hero-luny--es [data-hero-actions] > .btn-primary{
+  .hero-luny--home [data-hero-actions] > .btn-primary{
     width: min(100%, 25rem);
     min-height: 3.25rem;
     border-radius: 1rem;
   }
 
-  .hero-luny--es [data-hero-actions] > .btn-outline-mint{
+  .hero-luny--home [data-hero-actions] > .btn-outline-mint{
     min-height: 44px;
     padding: .375rem .75rem !important;
     color: var(--mint);
@@ -131,12 +132,12 @@
     text-underline-offset: .25em;
   }
 
-  .hero-luny--es [data-hero-actions] > .btn-outline-mint:focus-visible{
+  .hero-luny--home [data-hero-actions] > .btn-outline-mint:focus-visible{
     outline: 2px solid currentColor;
     outline-offset: 2px;
   }
 
-  .hero-luny--es .hero-sky-toggle{
+  .hero-luny--home .hero-sky-toggle{
     position: relative;
     inset: auto;
     grid-row: 4;
@@ -145,30 +146,30 @@
   }
 
   @container (inline-size < 18rem){
-    .hero-luny--es .hero-dialogue-scene .hero-dialogue{
+    .hero-luny--home .hero-dialogue-scene .hero-dialogue{
       position: relative;
       inset: auto;
       width: min(100%, 13rem);
       margin: 0 auto .875rem;
     }
 
-    .hero-luny--es .hero-dialogue-scene .hero-mascota{
+    .hero-luny--home .hero-dialogue-scene .hero-mascota{
       margin-inline-end: 0;
     }
   }
 }
 
 @media (36rem <= width < 62rem) and (height < 30rem) and (orientation: landscape){
-  .hero-luny--es .hero-layout .hero-dialogue-scene{
+  .hero-luny--home .hero-layout .hero-dialogue-scene{
     width: min(100%, calc(var(--hero-mobile-mascot-width) + 13rem));
     padding-block-start: .25rem;
   }
 
-  .hero-luny--es .hero-dialogue-scene .hero-mascota{
+  .hero-luny--home .hero-dialogue-scene .hero-mascota{
     margin-inline-end: min(31%, 7rem);
   }
 
-  .hero-luny--es .hero-dialogue{
+  .hero-luny--home .hero-dialogue{
     --dialogue-tail-start: 9%;
     width: 11rem;
   }

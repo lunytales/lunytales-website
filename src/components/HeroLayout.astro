@@ -1,19 +1,7 @@
----
-interface Props {
-  mobileComposition: boolean;
-}
-
-const { mobileComposition } = Astro.props;
----
-<div class:list={["row align-items-center g-4", mobileComposition && "hero-layout"]}>
-  {mobileComposition ? (
-    <div class="hero-copy">
-      <div class="hero-logo-slot"><slot name="logo" /></div>
-      <slot name="scene" />
-      <div class="hero-body"><slot name="copy" /></div>
-    </div>
-  ) : (
-    <div class="col-lg-6"><slot name="logo" /><slot name="copy" /></div>
+<div class="row align-items-center g-4 hero-layout">
+  <div class="hero-copy">
+    <div class="hero-logo-slot"><slot name="logo" /></div>
     <slot name="scene" />
-  )}
+    <div class="hero-body"><slot name="copy" /></div>
+  </div>
 </div>

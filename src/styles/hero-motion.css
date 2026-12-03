@@ -92,9 +92,40 @@
 
 .hero-subtitle-mobile{ display: none; }
 
+.luny .btn.btn-luny.hero-availability,
+.luny .btn.btn-luny.hero-availability:hover{
+  color: var(--mint);
+  background: color-mix(in srgb, var(--mint) 16%, transparent);
+  box-shadow: none;
+  transform: none;
+  cursor: default;
+}
+
 @media (width < 48rem){
   .hero-copy .hero-logo{
     margin-inline: auto;
+  }
+}
+
+@media (min-width: 48rem) and (min-height: 30rem){
+  .hero-luny--home .hero-logo:lang(en){
+    /* Keep the visible lower-left corner of the SVG in place as it grows. */
+    scale: 1.16;
+    transform-origin: var(--hero-logo-origin, 9.5% 98%);
+  }
+}
+
+@media (min-width: 62rem) and (min-height: 30rem) and (orientation: landscape) and (hover: hover) and (pointer: fine){
+  .hero-luny--home .hero-logo:lang(en){
+    scale: 1.2;
+  }
+}
+
+@media (min-width: 62rem) and (min-height: 30rem) and ((orientation: portrait) or (hover: none) or (pointer: coarse)){
+  .hero-luny--home .hero-logo:lang(en){
+    /* Align the wider artwork with the copy and clear Luny in the next column. */
+    position: relative;
+    inset-inline-start: -12%;
   }
 }
 
@@ -136,7 +167,7 @@
 }
 
 @media (56rem <= width < 62rem) and (height >= 30rem) and ((pointer: fine) or (min-aspect-ratio: 4/5)){
-  .hero-luny--es > .container{
+  .hero-luny--home > .container{
     max-width: min(56rem, calc(100% - 3rem));
   }
 }

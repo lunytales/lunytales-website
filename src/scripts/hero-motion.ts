@@ -10,7 +10,7 @@ function addActionEntrance(timeline: gsap.core.Timeline, actions: HTMLElement, c
 
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
-  const targets = compact ? Array.from(actions.querySelectorAll<HTMLElement>("a")) : [actions];
+  const targets = compact ? Array.from(actions.children).filter((element) => element instanceof HTMLElement) : [actions];
   const offsets = targets.map(() => ({ y: 6, opacity: 0 }));
   let held = false;
   const draw = () => {

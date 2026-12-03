@@ -341,7 +341,7 @@ button:focus-visible{
   display: inline-block;
 }
 
-.hero-mascota--es{
+.hero-mascota--home{
   max-width: 500px;
 }
 
@@ -1310,7 +1310,7 @@ button:focus-visible{
     max-width: 520px;
   }
 
-  .hero-mascota--es{
+  .hero-mascota--home{
     max-width: 420px;
   }
 
@@ -1356,7 +1356,7 @@ button:focus-visible{
     opacity: .18;
   }
 
-  .hero-mascota--es{
+  .hero-mascota--home{
     width: 92%;
   }
 
@@ -1401,7 +1401,7 @@ button:focus-visible{
     width: min(100%, calc(var(--hero-art-height) * var(--hero-mascot-ratio, 1)));
   }
 
-  .hero-luny--home .hero-mascota--es{
+  .hero-luny--home .hero-mascota--home{
     --hero-mascot-ratio: calc(1022 / 1168);
   }
 

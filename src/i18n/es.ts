@@ -1,17 +1,6 @@
-const alexaCommand = "Alexa, abre cuentos luna";
-const alexaInvocation = `«${alexaCommand}»`;
+import { SITE_CONFIG } from "../config/site";
 
-export const alexaHeroPromptEs = {
-  lead: "Solo di...",
-  command: alexaCommand,
-};
-
-export const heroMobileSubtitleEs = "Historias originales y música relajante para dormir. Disfruta de Cuentos Luna gratis en Amazon Alexa.";
-
-export const heroAtmosphereEs = {
-  pause: "Pausar animación",
-  resume: "Reanudar animación",
-};
+const alexaInvocation = `«${SITE_CONFIG.alexaVoiceCommandEs}»`;
 
 export const es = {
   meta: {
@@ -40,15 +29,18 @@ export const es = {
     languageEn: "English",
   },
   hero: {
-    titleImageSrc: "assets/img/cuentos-luna-hero.svg",
-    mascotImageSrc: "assets/img/mascota.webp",
     logoAlt: "Cuentos Luna",
     title: "Cuentos y música para acompañar sus noches",
     subtitle: "Historias originales y melodías relajantes para hacer de la hora de dormir un momento mágico. Disfruta de Cuentos Luna completamente gratis en Amazon Alexa.",
-    buyNow: "Abrir gratis en Alexa",
-    buyAria: "Abrir gratis en Alexa la skill Cuentos Luna (se abre en una nueva pestaña)",
-    includeCta: "Cómo funciona",
+    subtitleMobile: "Historias originales y música relajante para dormir. Disfruta de Cuentos Luna gratis en Amazon Alexa.",
+    primaryCta: "Abrir gratis en Alexa",
+    primaryCtaAria: "Abrir gratis en Alexa la skill Cuentos Luna (se abre en una nueva pestaña)",
+    secondaryCta: "Cómo funciona",
     mascotAlt: "Luny, el búho mascota de Luny Tales",
+    promptLead: "Solo di...",
+    promptMessage: SITE_CONFIG.alexaVoiceCommandEs,
+    pause: "Pausar animación",
+    resume: "Reanudar animación",
   },
   includes: {
     title: "Un mundo por descubrir",

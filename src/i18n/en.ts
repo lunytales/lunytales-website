@@ -1,11 +1,16 @@
+import { SITE_CONFIG } from "../config/site";
+
+const homeTitle = "Luna Stories | Bedtime Stories and Music by Luny Tales";
+const homeDescription = "Luna Stories is the upcoming English Alexa skill from Luny Tales. Cuentos Luna offers free bedtime stories and music in Spanish on Amazon Alexa.";
+
 export const en = {
   meta: {
-    title: "Bedtime Stories for Kids | Luny Tales",
-    description: "Discover bedtime stories for kids ages 3 to 8. Short, warm, memorable stories designed to make bedtime calmer and more special for families.",
-    ogTitle: "Bedtime Stories for Kids | Luny Tales",
-    ogDescription: "Discover bedtime stories for kids ages 3 to 8. Short, warm, memorable stories designed to make bedtime calmer and more special for families.",
-    twitterTitle: "Bedtime Stories for Kids | Luny Tales",
-    twitterDescription: "Discover bedtime stories for kids ages 3 to 8. Short, warm, memorable stories designed to make bedtime calmer and more special for families.",
+    title: homeTitle,
+    description: homeDescription,
+    ogTitle: homeTitle,
+    ogDescription: homeDescription,
+    twitterTitle: homeTitle,
+    twitterDescription: homeDescription,
   },
   a11y: {
     skipToContent: "Skip to content",
@@ -25,34 +30,37 @@ export const en = {
     languageEn: "English",
   },
   hero: {
-    titleImageSrc: "assets/img/hero-title-en.svg",
-    mascotImageSrc: "assets/img/mascota-en.webp",
-    logoAlt: "Bedtime in 3 stories",
-    title: "Bedtime stories that gently end the day",
-    subtitle: "Short stories for children ages 3 to 8, created to make bedtime feel calmer, closer, and more meaningful.",
-    buyNow: "Buy now",
-    buyAria: "Buy Luny Tales now on Hotmart (hero)",
-    includeCta: "See what's included",
+    logoAlt: "Luna Stories",
+    title: "Stories and music to keep them company at night",
+    subtitle: "Original stories and soothing melodies make bedtime magical. Luna Stories is coming to Alexa in English. Enjoy Cuentos Luna free in Spanish on Amazon Alexa.",
+    subtitleMobile: "Bedtime stories and music. Luna Stories is coming in English. Enjoy Cuentos Luna free in Spanish on Alexa.",
+    primaryCta: "Coming soon in English",
+    primaryCtaAria: "Luna Stories.",
+    secondaryCta: "How it works",
     mascotAlt: "Luny, the owl mascot of Luny Tales",
+    promptLead: "Coming to Alexa...",
+    promptMessage: "Luna Stories",
+    pause: "Pause animation",
+    resume: "Resume animation",
   },
   includes: {
-    title: "What's included",
+    title: "A world to discover",
     items: [
       {
-        title: "Interactive PDF",
-        note: "Main content (one-time payment).",
+        title: "Original audio stories",
+        note: "Stories that spark imagination and nurture values.",
       },
       {
-        title: "Audio stories",
-        note: "Listen whenever you want.",
+        title: "Music for sleep",
+        note: "Gentle melodies to end the day calmly.",
       },
       {
-        title: "Sleep music",
-        note: "A gentle atmosphere to end the day.",
+        title: "Seasonal stories",
+        note: "Special tales that bring the magic of each celebration.",
       },
       {
-        title: "Alexa Skill",
-        note: "Listen by voice command, hands-free.",
+        title: "Completely free",
+        note: "Enjoy Cuentos Luna in Spanish on Alexa, with no subscriptions.",
       },
     ],
   },
@@ -82,19 +90,19 @@ export const en = {
     demoAria: "View demo (PDF) opens in a new tab",
   },
   how: {
-    title: "How it works",
+    title: "The magic starts with your voice",
     items: [
       {
-        title: "Choose a story",
-        description: "Pick a short story that is perfect for ending the day.",
+        title: "Call Luny",
+        description: `For Cuentos Luna in Spanish, say “${SITE_CONFIG.alexaVoiceCommandEs}” on your device. Luny will welcome you.`,
       },
       {
-        title: "Read or listen",
-        description: "Interactive PDF or narrated audio story: you choose for each night.",
+        title: "Choose a story or music",
+        description: "Let a story followed by a song surprise you, or enjoy our music collection.",
       },
       {
-        title: "End with calm",
-        description: "Ambient music and Alexa voice control for a perfect bedtime routine.",
+        title: "Rest and dream",
+        description: "The experience ends quietly, letting everyone rest undisturbed.",
       },
     ],
   },
@@ -175,8 +183,8 @@ export const en = {
         answer: "You may need an internet connection to access your purchase and open the audio links. Once the PDF is downloaded, you can read it on your device.",
       },
       {
-        question: "How does it work with Alexa?",
-        answer: "To use Luny Tales with Alexa, open the Alexa app and tap More in the bottom bar. Then go to Skills & Games, search for Luny Tales, and enable the skill. Once it is activated, you can ask your Echo devices to open it by saying: “Alexa, open Luny Tales”.",
+        question: "Can I use Luna Stories on Alexa?",
+        answer: "Luna Stories is the upcoming English-language skill. Cuentos Luna is available now in Spanish, free on Amazon Alexa. In the Alexa app, look for Cuentos Luna under Skills & Games to enable it.",
       },
       {
         question: "Will there be more stories or a printed version?",

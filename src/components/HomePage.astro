@@ -1,7 +1,12 @@
 ---
 import { SITE_CONFIG, toHref } from "../config/site";
 import { getStrings, type Language } from "../i18n";
-import { alexaHeroPromptEs, heroAtmosphereEs, heroMobileSubtitleEs } from "../i18n/es";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { createSeo } from "../lib/seo";
+import { createHomeStructuredData } from "../lib/structured-data";
+import "../styles/hero-motion.css";
+import "../styles/hero-ambient.css";
+import "../styles/hero-mobile.css";
 import HeroAtmosphere from "./HeroAtmosphere.astro";
 import HeroDialogue from "./HeroDialogue.astro";
 import HeroLayout from "./HeroLayout.astro";
@@ -14,6 +19,16 @@ interface Props {
 const { lang } = Astro.props;
 const strings = getStrings(lang);
 const isSpanish = lang === "es";
+const seo = createSeo({
+  page: isSpanish ? "home" : "homeEn",
+  meta: strings.meta,
+  baseHref: import.meta.env.BASE_URL,
+});
+const structuredData = createHomeStructuredData({
+  lang,
+  pageUrl: seo.canonical,
+  description: strings.meta.description,
+});
 
 const includeCardClasses = [
   "incluye-card--1",
@@ -28,93 +43,92 @@ const howIconPaths = ["libro.webp", "audio.webp", "luna.webp"] as const;
 const hotmartUrl = lang === "en" ? SITE_CONFIG.hotmartUrlEn : SITE_CONFIG.hotmartUrlEs;
 const demoPdfPath = lang === "en" ? SITE_CONFIG.paths.demoPdfEn : SITE_CONFIG.paths.demoPdf;
 const currentLangHomePath = lang === "en" ? SITE_CONFIG.paths.homeEn : SITE_CONFIG.paths.home;
-const heroPrimaryHref = isSpanish ? SITE_CONFIG.alexaActivationUrlEs : hotmartUrl;
-const heroSecondaryHref = `${toHref(currentLangHomePath)}#${isSpanish ? "como" : "incluye"}`;
-const mascotImage = isSpanish
-  ? {
-      src: "assets/img/mascota-hero-es-512.webp",
-      srcset: [352, 512, 768, 1022]
-        .map((width) => `assets/img/mascota-hero-es-${width}.webp ${width}w`)
-        .join(", "),
-      sizes: "(width < 48rem) min(66vw, clamp(160px, 31svh, 272px)), (width < 56rem) and ((pointer: fine) or (min-aspect-ratio: 4/5)) min(66vw, clamp(160px, 31svh, 272px)), (width < 62rem) and (height < 30rem) min(66vw, clamp(160px, 31svh, 272px)), (max-width: 991.98px) 420px, (max-width: 1199.98px) 456px, 500px",
-      width: 1022,
-      height: 1168,
-    }
-  : {
-      src: "assets/img/mascota-luny-640.webp",
-      srcset: "assets/img/mascota-luny-512.webp 512w, assets/img/mascota-luny-640.webp 640w, assets/img/mascota-luny-768.webp 768w, assets/img/mascota-luny-1024.webp 1024w",
-      sizes: "(max-width: 575.98px) 78vw, (max-width: 991.98px) 84vw, 560px",
-      width: 1024,
-      height: 1024,
-    };
+const heroPrimaryHref = isSpanish ? SITE_CONFIG.alexaActivationUrlEs : undefined;
+const PrimaryCta = heroPrimaryHref ? "a" : "span";
+const heroSecondaryHref = `${toHref(currentLangHomePath)}#como`;
+const mascotImage = {
+  src: "assets/img/mascota-hero-es-512.webp",
+  srcset: [352, 512, 768, 1022]
+    .map((width) => `assets/img/mascota-hero-es-${width}.webp ${width}w`)
+    .join(", "),
+  sizes: "(width < 48rem) min(66vw, clamp(160px, 31svh, 272px)), (width < 56rem) and ((pointer: fine) or (min-aspect-ratio: 4/5)) min(66vw, clamp(160px, 31svh, 272px)), (width < 62rem) and (height < 30rem) min(66vw, clamp(160px, 31svh, 272px)), (max-width: 991.98px) 420px, (max-width: 1199.98px) 456px, 500px",
+  width: 1022,
+  height: 1168,
+};
 ---
-<header class:list={["hero-luny hero-luny--grad hero-luny--home", isSpanish && "hero-luny--es"]} data-hero-motion={isSpanish ? "" : undefined}>
-  {isSpanish && (
-    <script is:inline>
-      (() => {
-        const hero = document.currentScript.closest("[data-hero-motion]");
-        // Reserve time from navigation, including the time already spent waiting for CSS.
-        const timeLeft = 420 - performance.now();
-        if (timeLeft <= 0 || !matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+<SiteLayout
+  lang={lang}
+  seo={seo}
+  structuredData={structuredData}
+  routeKey="home"
+  navVariant="home"
+  footerVariant="home"
+>
+<header class="hero-luny hero-luny--grad hero-luny--home" data-hero-motion="">
+  <script is:inline>
+    (() => {
+      const hero = document.currentScript.closest("[data-hero-motion]");
+      // Reserve time from navigation, including the time already spent waiting for CSS.
+      const timeLeft = 420 - performance.now();
+      if (timeLeft <= 0 || !matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
 
-        hero.dataset.heroMotion = "pending";
-        const listeners = new AbortController();
-        const revealActions = (event) => {
-          if (hero.dataset.heroMotion !== "pending") return;
-          const actions = event.target.closest("[data-hero-actions]");
-          if (actions) actions.setAttribute("data-hero-actions-interacted", "");
-        };
-        hero.addEventListener("focusin", revealActions, { signal: listeners.signal });
-        hero.addEventListener("pointerdown", revealActions, { signal: listeners.signal });
-        setTimeout(() => {
-          listeners.abort();
-          if (hero.dataset.heroMotion === "pending") delete hero.dataset.heroMotion;
-          hero.querySelector("[data-hero-actions-interacted]")?.removeAttribute("data-hero-actions-interacted");
-        }, timeLeft);
-      })();
-    </script>
-  )}
-  {isSpanish && <HeroAtmosphere />}
+      hero.dataset.heroMotion = "pending";
+      const listeners = new AbortController();
+      const revealActions = (event) => {
+        if (hero.dataset.heroMotion !== "pending") return;
+        const actions = event.target.closest("[data-hero-actions]");
+        if (actions) actions.setAttribute("data-hero-actions-interacted", "");
+      };
+      hero.addEventListener("focusin", revealActions, { signal: listeners.signal });
+      hero.addEventListener("pointerdown", revealActions, { signal: listeners.signal });
+      setTimeout(() => {
+        listeners.abort();
+        if (hero.dataset.heroMotion === "pending") delete hero.dataset.heroMotion;
+        hero.querySelector("[data-hero-actions-interacted]")?.removeAttribute("data-hero-actions-interacted");
+      }, timeLeft);
+    })();
+  </script>
+  <HeroAtmosphere />
   <div class="container">
-    <HeroLayout mobileComposition={isSpanish}>
+    <HeroLayout>
       <img
         slot="logo"
-        src={strings.hero.titleImageSrc}
+        src={isSpanish ? "assets/img/cuentos-luna-hero.svg" : "assets/img/luna-stories-hero.svg"}
         alt={strings.hero.logoAlt}
-        width={isSpanish ? 560 : 402}
-        height={isSpanish ? 280 : 202}
-        class:list={["hero-logo", !isSpanish && "mb-4"]}
+        width="560"
+        height="280"
+        class="hero-logo"
         loading="eager"
         decoding="async"
-        fetchpriority={isSpanish ? "high" : "low"}
+        fetchpriority="high"
       >
 
       <Fragment slot="copy">
         <h1 class="hero-title mb-3">{strings.hero.title}</h1>
 
-        <p class="hero-subtitle mb-4">{isSpanish ? (
-          <><span class="hero-subtitle-full">{strings.hero.subtitle}</span><span class="hero-subtitle-mobile">{heroMobileSubtitleEs}</span></>
-        ) : strings.hero.subtitle}</p>
+        <p class="hero-subtitle mb-4">
+          <span class="hero-subtitle-full">{strings.hero.subtitle}</span><span class="hero-subtitle-mobile">{strings.hero.subtitleMobile}</span>
+        </p>
 
-        <div class="d-flex flex-wrap gap-3" id={isSpanish ? undefined : "comprar"} data-hero-actions={isSpanish ? "" : undefined}>
-          <a
-            class="btn btn-primary btn-pill btn-luny px-4"
+        <div class="d-flex flex-wrap gap-3" data-hero-actions>
+          <PrimaryCta
+            class:list={["btn btn-primary btn-pill btn-luny px-4", !heroPrimaryHref && "hero-availability"]}
             href={heroPrimaryHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={strings.hero.buyAria}
-            data-meta-event={isSpanish ? undefined : "InitiateCheckout"}
+            target={heroPrimaryHref ? "_blank" : undefined}
+            rel={heroPrimaryHref ? "noopener noreferrer" : undefined}
+            aria-label={heroPrimaryHref ? strings.hero.primaryCtaAria : undefined}
           >
-            {strings.hero.buyNow}
-          </a>
+            {!heroPrimaryHref && <span class="visually-hidden">{strings.hero.primaryCtaAria}{" "}</span>}
+            {strings.hero.primaryCta}
+          </PrimaryCta>
           <a class="btn btn-outline-mint btn-pill btn-luny px-4" href={heroSecondaryHref}>
-            {strings.hero.includeCta}
+            {strings.hero.secondaryCta}
           </a>
         </div>
       </Fragment>
 
-      <div slot="scene" class:list={["col-lg-6 text-center", isSpanish ? "hero-dialogue-scene" : "text-lg-end"]}>
-        {isSpanish && <HeroDialogue {...alexaHeroPromptEs} />}
+      <div slot="scene" class="col-lg-6 text-center hero-dialogue-scene">
+        <HeroDialogue lead={strings.hero.promptLead} message={strings.hero.promptMessage} />
         <img
           src={mascotImage.src}
           srcset={mascotImage.srcset}
@@ -122,18 +136,17 @@ const mascotImage = isSpanish
           alt={strings.hero.mascotAlt}
           width={mascotImage.width}
           height={mascotImage.height}
-          class:list={["hero-mascota", isSpanish && "hero-mascota--es"]}
+          class="hero-mascota hero-mascota--home"
           loading="eager"
           decoding="sync"
           fetchpriority="high"
         >
       </div>
     </HeroLayout>
-  </div>{isSpanish && (
-    <button class="hero-sky-toggle" type="button" data-hero-ambient-toggle data-resume={heroAtmosphereEs.resume} hidden>
-      <span data-hero-ambient-label>{heroAtmosphereEs.pause}</span>
-    </button>
-  )}
+  </div>
+  <button class="hero-sky-toggle" type="button" data-hero-ambient-toggle data-resume={strings.hero.resume} hidden>
+    <span data-hero-ambient-label>{strings.hero.pause}</span>
+  </button>
 </header>
 
 <section class="py-5 bg-white border-top" id="incluye">
@@ -159,7 +172,7 @@ const mascotImage = isSpanish
   <div class="container">
     <StoriesCards lang={lang} />
 
-    <div class="mt-4 d-flex flex-column flex-lg-row gap-3 align-items-start cta-stack" id={isSpanish ? "comprar" : undefined}>
+    <div class="mt-4 d-flex flex-column flex-lg-row gap-3 align-items-start cta-stack" id="comprar">
       <a
         class="btn btn-primary btn-pill btn-luny px-4"
         href={hotmartUrl}
@@ -203,4 +216,22 @@ const mascotImage = isSpanish
     </div>
   </div>
 </section>
+</SiteLayout>
 
+<script>
+  import { prepareHeroAtmosphere } from "../scripts/hero-ambient-loader";
+
+  const hero = document.querySelector<HTMLElement>('[data-hero-motion="pending"]');
+  if (hero) {
+    const images = hero.querySelectorAll<HTMLImageElement>(".hero-mascota, .hero-logo");
+    const showFinalHero = () => { delete hero.dataset.heroMotion; };
+    Promise.all(Array.from(images, (image) => image.decode())).then(() => {
+      if (hero.dataset.heroMotion !== "pending") return;
+
+      return import("../scripts/hero-motion").then(({ playHeroIntro }) => playHeroIntro(hero));
+    }).catch(showFinalHero);
+  }
+
+  const atmosphere = document.querySelector<HTMLElement>(".hero-luny--home");
+  if (atmosphere) prepareHeroAtmosphere(atmosphere);
+</script>

@@ -143,7 +143,7 @@ test("keyboard skip preserves the route, query and main focus", async (t) => {
   }
 });
 
-test("Spanish hero offers Alexa while the book keeps its checkout and demo", async (t) => {
+test("both homepages distinguish Alexa availability and retain localized book links", async (t) => {
   const { page } = await openPage(t);
   await page.goto("/");
   const hero = page.locator("header.hero-luny");
@@ -185,10 +185,41 @@ test("Spanish hero offers Alexa while the book keeps its checkout and demo", asy
   await page.waitForURL("**/#como");
 
   await page.goto("/en/");
-  const englishLogo = hero.getByRole("img", { name: "Bedtime in 3 stories", exact: true });
-  assert.match(await englishLogo.getAttribute("src"), /hero-title-en\.svg$/);
-  assert.equal(await hero.locator(".hero-dialogue").count(), 0);
-  assert.equal(await hero.locator("[data-hero-actions]").count(), 0);
+  const englishLogo = hero.getByRole("img", { name: "Luna Stories", exact: true });
+  assert.equal(await englishLogo.getAttribute("src"), "assets/img/luna-stories-hero.svg");
+  assert.equal(await englishLogo.evaluate((image) => image.complete && image.naturalWidth > 0), true);
+  assert.equal(await hero.locator(".hero-dialogue__lead").innerText(), "Coming to Alexa...");
+  assert.equal(await hero.locator(".hero-dialogue__command").innerText(), "Luna Stories");
+  assert.match(await page.locator("#como .how-pill__desc").first().innerText(), /Cuentos Luna in Spanish.*Alexa, abre cuentos luna/);
+  for (const description of await hero.locator(".hero-subtitle > span").allTextContents()) {
+    assert.match(description, /Luna Stories is coming/);
+    assert.match(description, /Cuentos Luna free in Spanish/);
+  }
+  const availability = hero.locator("[data-hero-actions] .hero-availability");
+  assert.equal((await availability.textContent()).replace(/\s+/g, " ").trim(), "Luna Stories. Coming soon in English");
+  assert.equal(await availability.evaluate((element) => element.tagName), "SPAN");
+  assert.equal(await availability.getAttribute("tabindex"), null);
+  assert.equal(await availability.getAttribute("href"), null);
+  assert.equal(await hero.getByRole("link", { name: "How it works" }).getAttribute("href"), "en/#como");
+  assert.equal(await checkout.getAttribute("href"), "https://pay.hotmart.com/K104828315K");
+  assert.equal(await demo.getAttribute("href"), "assets/demo/demo_eng.pdf");
+});
+
+test("English home and FAQ describe Luna Stories as upcoming in content, SEO and structured data", async (t) => {
+  const { page } = await openPage(t);
+  for (const path of ["/en/", "/en/faq/"]) {
+    await page.goto(path);
+    assert.match(await page.title(), /Luna Stories.*Luny Tales/);
+    for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+      assert.match(await page.locator(selector).getAttribute("content"), /upcoming.*Cuentos Luna.*Spanish/);
+    }
+    const structuredData = (await page.locator('script[type="application/ld+json"]').allTextContents()).join("\n");
+    assert.match(structuredData, /Luna Stories/);
+    assert.match(structuredData, /Cuentos Luna/);
+    assert.doesNotMatch(structuredData, /Alexa, open Luny Tales/);
+  }
+  await page.locator("summary", { hasText: "Can I use Luna Stories on Alexa?" }).click();
+  assert.equal(await page.getByText(/Luna Stories is the upcoming English-language skill/).isVisible(), true);
 });
 
 test("Spanish hero offers an independent pause control for ambient motion", async (t) => {
@@ -223,8 +254,13 @@ test("Spanish hero offers an independent pause control for ambient motion", asyn
   await toggle.waitFor({ state: "hidden" });
   assert.equal(await sky.count(), 1);
 
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/en/");
-  assert.equal(await page.locator("[data-hero-ambient]").count(), 0);
+  await toggle.waitFor({ state: "visible" });
+  assert.equal(await sky.count(), 1);
+  assert.equal(await toggle.innerText(), "Pause animation");
+  await toggle.press("Enter");
+  assert.equal(await toggle.innerText(), "Resume animation");
 });
 
 test("compact Spanish hero keeps its scene, copy and actions in reading order", async (t) => {
